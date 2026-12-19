@@ -7,7 +7,7 @@ import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireUser } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
-import { setPaperStatus, toggleQueue, toggleStar } from "../../actions";
+import { setPaperStatus, toggleInProgress, toggleQueue, toggleStar } from "../../actions";
 import { AppearanceSync } from "../../appearance";
 import { Reader, type AuthorConnection } from "./reader";
 import { STATUS } from "../../status";
@@ -73,6 +73,7 @@ async function PaperReader({ params, searchParams }: PageProps<"/papers/[id]">) 
   const shownAuthors = authorRows.filter((r, i) => i < 6 || r.flagged);
   const hiddenCount = authorRows.length - shownAuthors.length;
   const queued = state?.queuedAt != null;
+  const inProgress = state?.startedAt != null;
 
   return (
     <>
@@ -127,6 +128,17 @@ async function PaperReader({ params, searchParams }: PageProps<"/papers/[id]">) 
             offContent="+ To read"
           />
           <ToggleButton
+            on={inProgress}
+            action={toggleInProgress.bind(null, paper.id)}
+            className="rounded-md px-2.5 py-1 font-medium"
+            onClass={STATUS.progressOn}
+            offClass={STATUS.progressOff}
+            onTitle="You're reading this. Click to take it off In progress"
+            offTitle="Mark as In progress (you've started reading it)"
+            onContent="◐ In progress"
+            offContent="In progress"
+          />
+          <ToggleButton
             on={isRead}
             action={setPaperStatus.bind(null, paper.id, isRead ? "new" : "read")}
             className="rounded-md px-3 py-1 font-medium"
@@ -172,6 +184,7 @@ async function authorConnections(
       status: userPapers.status,
       starred: userPapers.starred,
       queuedAt: userPapers.queuedAt,
+      startedAt: userPapers.startedAt,
       annotations: annotationCount,
       hasNote,
     })
@@ -189,10 +202,11 @@ async function authorConnections(
       read: r.status === "read",
       starred: !!r.starred,
       queued: r.queuedAt != null,
+      inProgress: r.startedAt != null,
       annotations: Number(r.annotations),
       hasNote: !!r.hasNote,
     };
-    if (!(p.read || p.starred || p.queued || p.annotations || p.hasNote)) continue;
+    if (!(p.read || p.starred || p.queued || p.inProgress || p.annotations || p.hasNote)) continue;
     byAuthor.set(r.authorId, [...(byAuthor.get(r.authorId) ?? []), p]);
   }
   return authorRows.map((a) => ({

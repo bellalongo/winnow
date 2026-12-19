@@ -68,7 +68,7 @@ async function Results({ searchParams }: PageProps<"/terms">) {
   // Papers you've saved (read, starred, queued, or annotated) that are older than the range.
   const rangeStart = cutoff(range.days);
   const olderSaved = rangeStart
-    ? allHits.filter((h) => h.publishedAt < rangeStart && (h.status === "read" || h.starred || h.queued || h.annotated))
+    ? allHits.filter((h) => h.publishedAt < rangeStart && (h.status === "read" || h.starred || h.queued || h.inProgress || h.annotated))
     : [];
   const read = hits.filter((h) => h.status === "read").length;
 
@@ -222,6 +222,7 @@ function HitCard({ h, q, kind }: { h: TermHit; q: string; kind: TermKind }) {
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         {h.status === "read" && <Badge tone="read">Read</Badge>}
         {h.queued && <Badge tone="queued">To read</Badge>}
+        {h.inProgress && <Badge tone="progress">In progress</Badge>}
         {h.starred && <Badge>★ Starred</Badge>}
         <span className="text-faint">{h.publishedAt.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</span>
       </div>

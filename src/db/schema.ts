@@ -125,6 +125,8 @@ export const userPapers = sqliteTable(
     readAt: integer("read_at", { mode: "timestamp" }),
     /** Set when you add the paper to your "To read" list; cleared when you read or remove it. */
     queuedAt: integer("queued_at", { mode: "timestamp" }),
+    /** Set when you mark the paper "In progress" (never automatically); cleared when you read, skip, or queue it. */
+    startedAt: integer("started_at", { mode: "timestamp" }),
     /** Set when you add the paper yourself (by arXiv link or ID), so it shows in My papers. */
     addedAt: integer("added_at", { mode: "timestamp" }),
     ...timestamps,

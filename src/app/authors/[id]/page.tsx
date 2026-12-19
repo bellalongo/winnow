@@ -41,6 +41,7 @@ type LibraryPaper = {
   read: boolean;
   starred: boolean;
   queued: boolean;
+  inProgress: boolean;
   annotations: schema.Annotation[];
   note: string | null;
 };
@@ -63,6 +64,7 @@ async function Author({ params }: PageProps<"/authors/[id]">) {
         status: userPapers.status,
         starred: userPapers.starred,
         queuedAt: userPapers.queuedAt,
+        startedAt: userPapers.startedAt,
       })
       .from(paperAuthors)
       .innerJoin(papers, eq(papers.id, paperAuthors.paperId))
@@ -90,6 +92,7 @@ async function Author({ params }: PageProps<"/authors/[id]">) {
     read: r.status === "read",
     starred: !!r.starred,
     queued: r.queuedAt != null,
+    inProgress: r.startedAt != null,
     annotations: anns
       .filter((a) => a.paperId === r.paper.id)
       .sort((a, b) => a.page - b.page || (a.rects[0]?.y ?? 0) - (b.rects[0]?.y ?? 0)),
@@ -328,6 +331,7 @@ function PaperLine({ paper: p }: { paper: LibraryPaper }) {
         <span>{p.position === 0 ? "First author" : `Author ${p.position + 1} of ${p.authorCount}`}</span>
         {p.read && <Badge tone="read">Read</Badge>}
         {p.queued && <Badge tone="queued">To read</Badge>}
+        {p.inProgress && <Badge tone="progress">In progress</Badge>}
         {p.starred && <Badge>Starred</Badge>}
         {p.annotations.length > 0 && <Badge>{p.annotations.length} annotation{p.annotations.length === 1 ? "" : "s"}</Badge>}
         {p.note && <Badge>Notes</Badge>}

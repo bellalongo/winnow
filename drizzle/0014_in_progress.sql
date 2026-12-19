@@ -1,0 +1,1 @@
+ALTER TABLE `user_papers` ADD `started_at` integer;

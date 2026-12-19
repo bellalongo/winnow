@@ -12,9 +12,9 @@ export async function recommendedTerms(userId: string, limit = 12): Promise<{ te
   const up = schema.userPapers;
   const [states, annotated, noted, { keywords }] = await Promise.all([
     db
-      .select({ paperId: up.paperId, status: up.status, starred: up.starred, queuedAt: up.queuedAt, addedAt: up.addedAt })
+      .select({ paperId: up.paperId, status: up.status, starred: up.starred, queuedAt: up.queuedAt, startedAt: up.startedAt, addedAt: up.addedAt })
       .from(up)
-      .where(and(eq(up.userId, userId), or(eq(up.status, "read"), eq(up.starred, true), isNotNull(up.queuedAt), isNotNull(up.addedAt)))),
+      .where(and(eq(up.userId, userId), or(eq(up.status, "read"), eq(up.starred, true), isNotNull(up.queuedAt), isNotNull(up.startedAt), isNotNull(up.addedAt)))),
     db.selectDistinct({ paperId: schema.annotations.paperId }).from(schema.annotations).where(eq(schema.annotations.userId, userId)),
     db.select({ paperId: schema.notes.paperId, body: schema.notes.body }).from(schema.notes).where(eq(schema.notes.userId, userId)),
     getInterests(userId),

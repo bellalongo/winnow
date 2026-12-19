@@ -17,10 +17,18 @@ import { FetchButton } from "./fetch-button";
 import { PaperCard } from "./paper-card";
 import { Tutorial } from "./tutorial";
 
-const VIEW_LABELS: Record<View, string> = { new: "Inbox", queue: "To read", starred: "Starred", read: "Read", all: "All" };
+const VIEW_LABELS: Record<View, string> = {
+  new: "Inbox",
+  queue: "To read",
+  progress: "In progress",
+  starred: "Starred",
+  read: "Read",
+  all: "All",
+};
 const VIEW_HINTS: Record<View, string> = {
   new: "Everything you haven't read or skipped yet, in your subfields",
   queue: "Papers you've added with “+ To read”",
+  progress: "Papers you've marked “In progress”",
   starred: "Papers you starred",
   read: "Papers you've marked read",
   all: "Every fetched paper in your subfields",
@@ -29,6 +37,7 @@ const TOP_N = 5;
 /** To read is orange and Read is green everywhere, so the tab counts match the buttons. */
 const TAB_COUNT: Partial<Record<View, string>> = {
   queue: "font-bold text-orange-600 dark:text-orange-300",
+  progress: "font-bold text-sky-700 dark:text-sky-300",
   read: "font-bold text-emerald-700 dark:text-emerald-300",
 };
 
@@ -300,7 +309,9 @@ function EmptyState({ view, total, rangeText }: { view: View; total: number; ran
         ? `You're all caught up on ${rangeText}. Pick a longer range next to “Fetch papers”, or fetch again.`
         : view === "queue"
           ? "Your To read list is empty. Click “+ To read” on any paper to save it here."
-          : view === "starred"
+          : view === "progress"
+            ? "Nothing in progress. Click “In progress” on a paper you've started to keep it here."
+            : view === "starred"
           ? "No starred papers yet. Click ☆ on a paper to save it here."
           : "Nothing here yet.";
   return <p className="rounded-3xl border border-dashed border-line p-8 text-center text-sm text-muted">{message}</p>;

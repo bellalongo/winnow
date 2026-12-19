@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getLocalDigests } from "@/lib/digests";
 import { getInterests } from "@/lib/feed";
@@ -31,6 +31,7 @@ const FILTERS = {
   all: "All",
   annotated: "Annotated",
   queue: "To read",
+  progress: "In progress",
   read: "Read",
   starred: "Starred",
 } as const;
@@ -73,7 +74,7 @@ async function MyPapers({ searchParams }: PageProps<"/papers">) {
   ]);
 
   const stateByPaper = new Map(
-    states.filter((s) => s.status === "read" || s.starred || s.queuedAt || s.addedAt).map((s) => [s.paperId, s]),
+    states.filter((s) => s.status === "read" || s.starred || s.queuedAt || s.startedAt || s.addedAt).map((s) => [s.paperId, s]),
   );
   const noteByPaper = new Map(notes.filter((n) => n.body.trim()).map((n) => [n.paperId, n]));
   const annsByPaper = new Map<string, typeof annotations>();
@@ -94,8 +95,27 @@ async function MyPapers({ searchParams }: PageProps<"/papers">) {
     );
   }
 
-  const rows = await db.select().from(schema.papers).where(inArray(schema.papers.id, ids));
+  const [rows, authorRows] = await Promise.all([
+    db.select().from(schema.papers).where(inArray(schema.papers.id, ids)),
+    db
+      .select({
+        paperId: schema.paperAuthors.paperId,
+        id: schema.authors.id,
+        name: schema.authors.name,
+        flagged: sql<boolean>`coalesce(${schema.userAuthors.flagged}, 0)`.mapWith(Boolean),
+      })
+      .from(schema.paperAuthors)
+      .innerJoin(schema.authors, eq(schema.authors.id, schema.paperAuthors.authorId))
+      .leftJoin(
+        schema.userAuthors,
+        and(eq(schema.userAuthors.authorId, schema.authors.id), eq(schema.userAuthors.userId, user.id)),
+      )
+      .where(inArray(schema.paperAuthors.paperId, ids))
+      .orderBy(asc(schema.paperAuthors.position)),
+  ]);
   const digests = await getLocalDigests(rows);
+  const authorsByPaper = new Map<string, typeof authorRows>();
+  for (const a of authorRows) authorsByPaper.set(a.paperId, [...(authorsByPaper.get(a.paperId) ?? []), a]);
 
   const all = rows.map((p) => {
     const state = stateByPaper.get(p.id);
@@ -109,6 +129,7 @@ async function MyPapers({ searchParams }: PageProps<"/papers">) {
       read: state?.status === "read",
       starred: !!state?.starred,
       queued: !!state?.queuedAt,
+      inProgress: !!state?.startedAt,
       annotated: items.length > 0 || !!note,
       /** Your interest keywords this paper mentions. */
       yours: interests.filter((k) => keywordRegex(k).test(text)),
@@ -118,8 +139,12 @@ async function MyPapers({ searchParams }: PageProps<"/papers">) {
         note?.updatedAt.getTime() ?? 0,
         ...items.map((a) => a.updatedAt.getTime()),
       ),
+      /** First six authors, plus any saved author further down the list. */
+      authors: (authorsByPaper.get(p.id) ?? []).filter((a, i) => i < 6 || a.flagged),
+      authorCount: authorsByPaper.get(p.id)?.length ?? 0,
       searchable: [
         text,
+        ...(authorsByPaper.get(p.id) ?? []).map((a) => a.name),
         ...items.map((a) => `${a.quote ?? ""} ${a.comment ?? ""}`),
         note?.body ?? "",
         ...(digests.get(p.id)?.keywords ?? []),
@@ -147,6 +172,7 @@ async function MyPapers({ searchParams }: PageProps<"/papers">) {
     all: () => true,
     annotated: (e) => e.annotated,
     queue: (e) => e.queued,
+    progress: (e) => e.inProgress,
     read: (e) => e.read,
     starred: (e) => e.starred,
   };
@@ -294,6 +320,7 @@ async function MyPapers({ searchParams }: PageProps<"/papers">) {
                 <div className="flex flex-wrap items-center gap-1.5 text-xs">
                   {e.read && <Badge tone="read">Read</Badge>}
                   {e.queued && <Badge tone="queued">To read</Badge>}
+                  {e.inProgress && <Badge tone="progress">In progress</Badge>}
                   {e.starred && <Badge>★ Starred</Badge>}
                   <span className="text-faint">
                     {p.id} ·{" "}
@@ -310,6 +337,26 @@ async function MyPapers({ searchParams }: PageProps<"/papers">) {
                 >
                   <MathText text={p.title} renderText={(s) => <Highlight text={s} keywords={highlightTerms} />} />
                 </Link>
+                {e.authors.length > 0 && (
+                  <p className="text-sm leading-relaxed text-muted">
+                    {e.authors.map((a, i) => (
+                      <span key={a.id}>
+                        {i > 0 && ", "}
+                        <Link
+                          href={`/authors/${a.id}`}
+                          title={a.flagged ? "Saved author. Click for their author page." : "Their author page"}
+                          className={`hover:text-accent hover:underline ${a.flagged ? "font-semibold text-amber-700 dark:text-amber-400" : ""}`}
+                        >
+                          {a.flagged && "★ "}
+                          {a.name}
+                        </Link>
+                      </span>
+                    ))}
+                    {e.authorCount > e.authors.length && (
+                      <span className="text-faint"> +{e.authorCount - e.authors.length} more</span>
+                    )}
+                  </p>
+                )}
 
                 {(e.yours.length > 0 || otherTerms.length > 0) && (
                   <div className="flex flex-wrap items-center gap-1">

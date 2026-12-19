@@ -44,6 +44,7 @@ export type AuthorConnection = {
     read: boolean;
     starred: boolean;
     queued: boolean;
+    inProgress: boolean;
     annotations: number;
     hasNote: boolean;
   }[];
@@ -441,6 +442,7 @@ function AuthorsPanel({ authors }: { authors: AuthorConnection[] }) {
                     <div className="mt-0.5 flex flex-wrap gap-1 text-[11px]">
                       {p.read && <Badge tone="read">Read</Badge>}
                       {p.queued && <Badge tone="queued">To read</Badge>}
+                      {p.inProgress && <Badge tone="progress">In progress</Badge>}
                       {p.starred && <Badge>Starred</Badge>}
                       {p.annotations > 0 && <Badge>{p.annotations} annotation{p.annotations === 1 ? "" : "s"}</Badge>}
                       {p.hasNote && <Badge>Notes</Badge>}

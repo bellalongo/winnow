@@ -4,7 +4,7 @@ import type { FeedPaper } from "@/lib/feed";
 import type { LocalDigest } from "@/lib/local-digest";
 import type { Reason } from "@/lib/relevance";
 import type { PaperInsights as Insights } from "@/db/schema";
-import { setPaperStatus, toggleQueue, toggleStar } from "./actions";
+import { setPaperStatus, toggleInProgress, toggleQueue, toggleStar } from "./actions";
 import { Highlight } from "./highlight";
 import { PaperInsights } from "./paper-insights";
 import { STATUS } from "./status";
@@ -125,11 +125,11 @@ export function PaperCard({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-stretch gap-1.5 border-t border-line pt-3 text-center sm:w-[6.5rem] sm:flex-col sm:border-0 sm:pt-0 [&>*]:flex-1 sm:[&>*]:flex-none">
+        <div className="flex shrink-0 items-stretch gap-1.5 border-t border-line pt-3 text-center sm:w-[7.25rem] sm:flex-col sm:border-0 sm:pt-0 [&>*]:flex-auto [&>*]:whitespace-nowrap sm:[&>*]:flex-none">
           <ToggleButton
             on={!!paper.queued}
             action={toggleQueue.bind(null, paper.id)}
-            className="w-full rounded-md px-2 py-1 text-xs font-medium"
+            className="w-full rounded-md px-1.5 py-1 text-xs font-medium sm:px-2"
             onClass={STATUS.queuedOn}
             offClass={STATUS.queuedOff}
             onTitle="Remove from your To read list"
@@ -138,9 +138,20 @@ export function PaperCard({
             offContent="+ To read"
           />
           <ToggleButton
+            on={!!paper.inProgress}
+            action={toggleInProgress.bind(null, paper.id)}
+            className="w-full whitespace-nowrap rounded-md px-1.5 py-1 text-xs font-medium"
+            onClass={STATUS.progressOn}
+            offClass={STATUS.progressOff}
+            onTitle="You're reading this. Click to take it off In progress"
+            offTitle="Mark as In progress (you've started reading it)"
+            onContent="◐ In progress"
+            offContent="In progress"
+          />
+          <ToggleButton
             on={isRead}
             action={setPaperStatus.bind(null, paper.id, isRead ? "new" : "read")}
-            className="w-full rounded-md px-2 py-1 text-xs font-medium"
+            className="w-full rounded-md px-1.5 py-1 text-xs font-medium sm:px-2"
             onClass={STATUS.readOn}
             offClass={STATUS.off}
             onContent="✓ Read"
@@ -149,7 +160,7 @@ export function PaperCard({
           <ToggleButton
             on={paper.status === "skipped"}
             action={setPaperStatus.bind(null, paper.id, paper.status === "skipped" ? "new" : "skipped")}
-            className="w-full px-2 py-1 text-xs text-faint hover:text-fg"
+            className="w-full px-1 py-1 text-xs text-faint hover:text-fg sm:px-2"
             onContent="Unskip"
             offContent="Skip"
           />
