@@ -127,3 +127,7 @@ Locally the app keeps everything in `data/papers.db`. To put it online for other
 ## Credits
 
 Key terms use the [Unified Astronomy Thesaurus](https://github.com/astrothesaurus/UAT) (concept names and alternate labels, in `src/lib/data/uat-terms.json`), licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Color themes are built from Grant Tremblay's [Paranal colormaps](https://github.com/granttremblay/Paranal_Colormaps).
+
+## License
+
+Winnow is released under the [MIT License](LICENSE). The Unified Astronomy Thesaurus data keeps its own CC BY-SA 3.0 license, and the fonts in `assets/fonts` keep the SIL Open Font License.
