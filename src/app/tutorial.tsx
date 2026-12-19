@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { finishTutorial } from "./settings/actions";
+import { PlanetIcon } from "./icons";
 
 type Step = { title: string; body: React.ReactNode; demo?: React.ReactNode };
 
@@ -19,9 +20,12 @@ const STEPS: Step[] = [
       </>
     ),
     demo: (
-      <p className="font-mono text-4xl">
-        <span className="text-accent">&gt;</span> Winnow<span className="cursor text-accent">▌</span>
-      </p>
+      <div className="relative flex justify-center py-2">
+        <span className="absolute left-[30%] top-1 text-accent">✦</span>
+        <span className="absolute bottom-2 right-[31%] text-sm text-accent/70">✧</span>
+        <span className="absolute right-[36%] top-0 text-xs text-accent/60">·</span>
+        <PlanetIcon className="h-20 w-20 drop-shadow-[3px_3px_0_var(--ink)]" />
+      </div>
     ),
   },
   {

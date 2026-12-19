@@ -185,7 +185,9 @@ export function Reader({
         />
       </div>
 
-      <aside className="flex min-h-0 flex-col border-l border-line bg-surface">
+      {/* Under the PDF (phones, narrow windows) the sidebar keeps a steady height, so switching tabs
+          doesn't shrink the page and make it jump. */}
+      <aside className="flex min-h-[75vh] flex-col border-l border-line bg-surface lg:min-h-0">
         <nav className="flex border-b border-line text-sm">
           <TabButton active={tab === "notes"} onClick={() => setTab("notes")}>
             Annotations <span className="text-faint">{annotations.length}</span>
