@@ -15,6 +15,7 @@ import { SubfieldChips } from "./subfield-chips";
 import { signOut } from "./login/actions";
 import { FetchButton } from "./fetch-button";
 import { PaperCard } from "./paper-card";
+import { LoadMore } from "./load-more";
 import { Tutorial } from "./tutorial";
 
 const VIEW_LABELS: Record<View, string> = {
@@ -34,6 +35,9 @@ const VIEW_HINTS: Record<View, string> = {
   all: "Every fetched paper in your subfields",
 };
 const TOP_N = 5;
+/** How many cards of "More matches" and of the rest are sent with the page. */
+const MORE_FIRST = 8;
+const REST_FIRST = 10;
 /** To read is orange and Read is green everywhere, so the tab counts match the buttons. */
 const TAB_COUNT: Partial<Record<View, string>> = {
   queue: "font-bold text-orange-600 dark:text-orange-300",
@@ -215,7 +219,6 @@ async function Interests() {
 async function Feed({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const params = await searchParams;
   const raw = params.view;
-  const showAll = params.show === "all";
   const view: View = VIEWS.includes(raw as View) ? (raw as View) : "new";
   const range: Range = isRange(params.range) ? params.range : "today";
   const user = await requireUser();
@@ -228,9 +231,10 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/">["searchPara
   const top = matches.slice(0, TOP_N);
   const moreMatches = matches.slice(TOP_N);
   const rest = isInbox ? papers.filter((p) => p.score === 0) : papers;
-  const REST_LIMIT = 100;
-  const visibleRest = showAll ? rest : rest.slice(0, REST_LIMIT);
-  const onScreen = [...matches, ...visibleRest];
+  // Only the first few of each list are sent with the page; "Show more" fetches the rest.
+  const visibleMore = moreMatches.slice(0, MORE_FIRST);
+  const visibleRest = rest.slice(0, REST_FIRST);
+  const onScreen = [...top, ...visibleMore, ...visibleRest];
   // Already-generated figures/digests render immediately; the rest load as you scroll.
   const [insights, digests] = await Promise.all([getCachedInsights(onScreen.map((p) => p.id)), getLocalDigests(onScreen)]);
   // Figures load automatically for matches and for lists you built; on demand for the rest of the inbox.
@@ -265,7 +269,15 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/">["searchPara
 
       {moreMatches.length > 0 && (
         <Section title="More matches">
-          {moreMatches.map((p) => card(p, { autoFigures: true }))}
+          {visibleMore.map((p) => card(p, { autoFigures: true }))}
+          <LoadMore
+            key={`m-${view}-${range}`}
+            view={view}
+            range={range}
+            section="matches"
+            shown={visibleMore.length}
+            total={moreMatches.length}
+          />
         </Section>
       )}
 
@@ -274,14 +286,14 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/">["searchPara
           title={isInbox ? (matches.length ? "Everything else" : "New in astro-ph") : VIEW_LABELS[view]}
         >
           {visibleRest.map((p) => card(p, { autoFigures: !isInbox }))}
-          {visibleRest.length < rest.length && (
-            <Link
-              href={`/?${new URLSearchParams({ ...(view !== "new" && { view }), ...(range !== "today" && { range }), show: "all" })}`}
-              className="block rounded-3xl border border-dashed border-line p-4 text-center text-sm text-muted hover:text-fg"
-            >
-              Show all {rest.length} papers
-            </Link>
-          )}
+          <LoadMore
+            key={`r-${view}-${range}`}
+            view={view}
+            range={range}
+            section="rest"
+            shown={visibleRest.length}
+            total={rest.length}
+          />
         </Section>
       )}
     </div>
