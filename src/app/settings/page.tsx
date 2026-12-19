@@ -47,7 +47,7 @@ async function Settings() {
       </section>
       <footer className="pt-2 text-center">
         <a
-          href="https://github.com/bellalongo/paperorganizer"
+          href="https://github.com/bellalongo/winnow"
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-2 text-sm text-muted hover:text-accent-text"
