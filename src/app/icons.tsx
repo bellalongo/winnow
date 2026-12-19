@@ -81,7 +81,6 @@ export function PlanetIcon({ className = "h-8 w-8" }: { className?: string }) {
   );
 }
 
-/** The same planet as SVG text, in the given colours, for the browser-tab icon (keep in step with PlanetIcon). */
 /**
  * The planet alone (no tile), for the "busy" cursor. `outline` traces it so it shows on any background.
  * Drawn on a 32×32 grid like the icon.
@@ -101,6 +100,7 @@ export function planetCursorMarkup(c: { bands: string; planet: string; ring: str
   );
 }
 
+/** The same planet as SVG text, in the given colours, for the browser-tab icon (keep in step with PlanetIcon). */
 export function planetMarkup(c: { tile: string; bands: string; planet: string; ring: string }) {
   return (
     `<rect width="32" height="32" rx="7" fill="${c.tile}"/>` +

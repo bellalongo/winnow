@@ -741,6 +741,26 @@ body {
 [aria-busy="true"] * {
   cursor: var(--cursor-busy, progress) !important;
 }
+/* With a mouse, BusyCursor draws the planet with a spinning ring instead, so the real cursor hides. */
+:root[data-busy-cursor="live"] [aria-busy="true"],
+:root[data-busy-cursor="live"] [aria-busy="true"] * {
+  cursor: none !important;
+}
+/* Dashes running around the ring make it look like it's spinning. Both halves are one loop. */
+.ring-spin {
+  stroke-dasharray: 3 4.2;
+  animation: ring-spin 0.9s linear infinite;
+}
+@keyframes ring-spin {
+  to {
+    stroke-dashoffset: -14.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring-spin {
+    animation: none;
+  }
+}
 
 /* Hopping "..." on loading text (see dots.tsx). */
 .loading-dots {

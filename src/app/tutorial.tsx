@@ -161,7 +161,7 @@ const STEPS: Step[] = [
         <b>Glossary</b>: your key terms.
       </>,
       <>
-        <b>★ Authors</b>: authors you follow.
+        <b>Authors</b>: authors you follow.
       </>,
     ],
     demo: (
@@ -170,9 +170,7 @@ const STEPS: Step[] = [
         <span>Search terms</span>
         <span>My papers</span>
         <span>Glossary</span>
-        <span>
-          ★ Authors <b className="text-accent">3</b>
-        </span>
+        <span>Authors</span>
         <span>Settings</span>
       </div>
     ),

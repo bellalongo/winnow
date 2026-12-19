@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { and, asc, count, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getFeed, getViewCounts, inboxSince, VIEWS, type View } from "@/lib/feed";
 import { RANGES, isRange, type Range } from "@/lib/ranges";
@@ -94,14 +94,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
 async function UserBar({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const user = await requireUser();
   const replay = (await searchParams).tour === "1";
-  const [settings, [{ saved }], firstVisit] = await Promise.all([
-    getSettings(user.id),
-    db
-      .select({ saved: count() })
-      .from(schema.userAuthors)
-      .where(and(eq(schema.userAuthors.userId, user.id), eq(schema.userAuthors.flagged, true))),
-    needsTutorial(user.id),
-  ]);
+  const [settings, firstVisit] = await Promise.all([getSettings(user.id), needsTutorial(user.id)]);
   return (
     <div className="-mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 whitespace-nowrap font-mono text-[11px] text-muted sm:justify-end">
       <AppearanceSync settings={settings} />
@@ -121,7 +114,7 @@ async function UserBar({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
         Glossary
       </Link>
       <Link href="/authors" className="hover:text-fg hover:underline" title="Authors you follow">
-        ★ Authors <span className="font-bold text-accent">{saved}</span>
+        Authors
       </Link>
       <span className="hidden text-faint sm:inline">|</span>
       <Link href="/settings" className="hover:text-fg hover:underline">
