@@ -7,6 +7,7 @@ import { paletteCss } from "@/lib/palettes";
 import { THEMES } from "@/db/schema";
 import { Starfield } from "./starfield";
 import { NavTracker } from "./back-link";
+import { ThemeFavicon } from "./theme-favicon";
 
 // Retro terminal type: Space Mono for all text, VT323 (pixel) for headings.
 const spaceMono = Space_Mono({
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense>
           <NavTracker />
         </Suspense>
+        <ThemeFavicon />
         {children}
       </body>
     </html>

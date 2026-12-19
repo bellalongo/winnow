@@ -638,3 +638,77 @@ body {
     transform: translateY(8px);
   }
 }
+
+/* Each theme's Paranal colour ramp (dark → light), for the planet icon. Same in light and dark mode. */
+:root {
+  --ramp-0: #3a2b64;
+  --ramp-1: #6e4084;
+  --ramp-2: #9f5a8f;
+  --ramp-3: #cb798c;
+  --ramp-4: #f2a49b;
+  --ramp-5: #fdd5c3;
+}
+:root[data-theme="twilight"] {
+  --ramp-0: #3a2b64;
+  --ramp-1: #6e4084;
+  --ramp-2: #9f5a8f;
+  --ramp-3: #cb798c;
+  --ramp-4: #f2a49b;
+  --ramp-5: #fdd5c3;
+}
+:root[data-theme="dawn"] {
+  --ramp-0: #2c376b;
+  --ramp-1: #50609c;
+  --ramp-2: #8a7fb2;
+  --ramp-3: #c096b8;
+  --ramp-4: #efa9a5;
+  --ramp-5: #fcd4ac;
+}
+:root[data-theme="morning"] {
+  --ramp-0: #29455e;
+  --ramp-1: #456786;
+  --ramp-2: #6589ab;
+  --ramp-3: #8bafd2;
+  --ramp-4: #bccfe0;
+  --ramp-5: #e3e5e5;
+}
+:root[data-theme="daylight"] {
+  --ramp-0: #163b77;
+  --ramp-1: #195da9;
+  --ramp-2: #3782d0;
+  --ramp-3: #67a7e5;
+  --ramp-4: #9fc8ee;
+  --ramp-5: #cfe4f6;
+}
+:root[data-theme="noon"] {
+  --ramp-0: #274770;
+  --ramp-1: #45719a;
+  --ramp-2: #79919e;
+  --ramp-3: #a39b8f;
+  --ramp-4: #d6aa6c;
+  --ramp-5: #f3d79b;
+}
+:root[data-theme="dusk"] {
+  --ramp-0: #612444;
+  --ramp-1: #9b3a56;
+  --ramp-2: #d35858;
+  --ramp-3: #ef8450;
+  --ramp-4: #f0b859;
+  --ramp-5: #f9e49d;
+}
+:root[data-theme="sunset"] {
+  --ramp-0: #542557;
+  --ramp-1: #802d5e;
+  --ramp-2: #af395b;
+  --ramp-3: #dc4c50;
+  --ramp-4: #f77346;
+  --ramp-5: #fe9d53;
+}
+:root[data-theme="midnight"] {
+  --ramp-0: #142240;
+  --ramp-1: #2c4271;
+  --ramp-2: #4a6399;
+  --ramp-3: #6e87b7;
+  --ramp-4: #97abd0;
+  --ramp-5: #becde6;
+}

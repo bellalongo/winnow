@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { finishTutorial } from "./settings/actions";
@@ -137,11 +137,15 @@ const STEPS: Step[] = [
   },
 ];
 
+const noSubscribe = () => () => {};
+
 /** The welcome tour: shown once to new accounts, or again with ?tour=1 (from Settings). */
 export function Tutorial({ replay = false }: { replay?: boolean }) {
   const [open, setOpen] = useState(true);
   const [i, setI] = useState(0);
   const router = useRouter();
+  // False while hydrating (the server has no document), then true: avoids a hydration mismatch.
+  const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
   const step = STEPS[i];
   const last = i === STEPS.length - 1;
 
@@ -162,7 +166,7 @@ export function Tutorial({ replay = false }: { replay?: boolean }) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  if (!open || typeof document === "undefined") return null;
+  if (!open || !mounted) return null;
   return createPortal(
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]">
       <div role="dialog" aria-modal aria-label="Welcome tour" className="figure-pop bubble w-full max-w-lg overflow-hidden rounded-2xl border bg-surface">
