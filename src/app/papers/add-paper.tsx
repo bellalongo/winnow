@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { addPapers, type AddPaperState } from "./actions";
+import { LoadingText } from "../dots";
 
 /** Paste arXiv links or IDs and add them to My papers or To read. */
 export function AddPaper() {
@@ -36,7 +37,7 @@ export function AddPaper() {
           Add to To read
         </button>
       </div>
-      {pending && <p className="text-xs text-muted">Looking it up on arXiv…</p>}
+      {pending && <p className="text-xs text-muted"><LoadingText>Looking it up on arXiv</LoadingText></p>}
       {!pending && state?.ok && <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400">{state.ok}</p>}
       {!pending && state?.error && <p className="text-xs text-red-600 dark:text-red-400">{state.error}</p>}
     </form>

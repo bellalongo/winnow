@@ -61,6 +61,30 @@ export function BusyCursor() {
       navigatingFrom = null;
       clearTimeout(navTimer);
     };
+    const startNavigation = () => {
+      navigatingFrom = location.href;
+      clearTimeout(navTimer);
+      navTimer = setTimeout(() => {
+        endNavigation();
+        schedule();
+      }, 15_000);
+      schedule();
+    };
+    // Searching: a search box submits as a page change (its results come back as a new address).
+    const submit = (e: SubmitEvent) => {
+      const form = e.target as HTMLFormElement;
+      const action = form.getAttribute("action");
+      // Server-action forms (saving things) have no plain address; they show their own loading state.
+      if (!action || action.startsWith("javascript:") || form.method.toLowerCase() !== "get") return;
+      const url = new URL(action, location.href);
+      url.search = new URLSearchParams(
+        [...new FormData(form)].filter((pair): pair is [string, string] => typeof pair[1] === "string"),
+      ).toString();
+      // Searching for the same thing again doesn't change the address, so there's nothing to wait for.
+      if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search))
+        return;
+      startNavigation();
+    };
     // Clicking a link to another page of the site.
     const click = (e: MouseEvent) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -69,13 +93,7 @@ export function BusyCursor() {
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin) return;
       if (url.pathname === location.pathname && url.search === location.search) return; // same page or #anchor
-      navigatingFrom = location.href;
-      clearTimeout(navTimer);
-      navTimer = setTimeout(() => {
-        endNavigation();
-        schedule();
-      }, 15_000);
-      schedule();
+      startNavigation();
     };
     const move = (e: PointerEvent) => {
       pos.current = { x: e.clientX, y: e.clientY };
@@ -96,6 +114,7 @@ export function BusyCursor() {
       attributeFilter: ["aria-busy", "data-loading"],
     });
     document.addEventListener("click", click);
+    document.addEventListener("submit", submit);
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointermove", firstMove, { once: true, passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
@@ -109,6 +128,7 @@ export function BusyCursor() {
       clearTimeout(navTimer);
       mo.disconnect();
       document.removeEventListener("click", click);
+      document.removeEventListener("submit", submit);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointermove", firstMove);
       document.documentElement.removeEventListener("pointerleave", leave);

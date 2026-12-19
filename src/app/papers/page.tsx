@@ -19,6 +19,7 @@ import { AddPaper } from "./add-paper";
 import { ExpandableNote } from "../expandable-note";
 import { PaperInsights } from "../paper-insights";
 import { LoadingText } from "@/app/dots";
+import Form from "next/form";
 
 export const metadata = { title: "My papers · Winnow" };
 
@@ -207,7 +208,7 @@ async function MyPapers({ searchParams }: PageProps<"/papers">) {
       <AppearanceSync settings={settings} />
 
       <section className="bubble space-y-4 rounded-3xl border bg-surface p-5">
-        <form action="/papers" className="flex gap-2">
+        <Form action="/papers" className="flex gap-2">
           {filter !== "all" && <input type="hidden" name="filter" value={filter} />}
           {sort !== "recent" && <input type="hidden" name="sort" value={sort} />}
           {expand && <input type="hidden" name="expand" value="1" />}
@@ -223,7 +224,7 @@ async function MyPapers({ searchParams }: PageProps<"/papers">) {
               Clear
             </Link>
           )}
-        </form>
+        </Form>
 
         <div className="space-y-2">
           <p className="font-mono text-[11px] font-bold text-accent">Your keywords</p>

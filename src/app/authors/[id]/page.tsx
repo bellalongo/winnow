@@ -147,7 +147,7 @@ async function Author({ params }: PageProps<"/authors/[id]">) {
           />
         </div>
 
-        <Suspense fallback={<p className="text-sm text-faint">Looking up institution and research areas…</p>}>
+        <Suspense fallback={<p className="text-sm text-faint"><LoadingText>Looking up institution and research areas</LoadingText></p>}>
           <Profile author={author} />
         </Suspense>
 

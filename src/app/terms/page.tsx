@@ -12,6 +12,8 @@ import { Highlight } from "../highlight";
 import { MathText } from "../math-text";
 import { BADGE_TONES, type BadgeTone } from "../status";
 import { ShowMore } from "../show-more";
+import Form from "next/form";
+import { LoadingText } from "../dots";
 
 export const metadata = { title: "Papers by term · Winnow" };
 
@@ -30,7 +32,7 @@ export default function TermsPage(props: PageProps<"/terms">) {
       <Link href="/" className="text-sm text-muted hover:text-fg">
         ← Feed
       </Link>
-      <Suspense fallback={<p className="text-sm text-muted">Finding papers…</p>}>
+      <Suspense fallback={<p className="text-sm text-muted"><LoadingText>Finding papers</LoadingText></p>}>
         <Results {...props} />
       </Suspense>
     </main>
@@ -73,7 +75,7 @@ async function Results({ searchParams }: PageProps<"/terms">) {
       <AppearanceSync settings={settings} />
 
       <header className="space-y-4 rounded-3xl border border-line bg-surface p-6">
-        <form action="/terms" className="flex gap-2">
+        <Form action="/terms" className="flex gap-2">
           <input
             name="q"
             defaultValue={kind === "term" ? q : ""}
@@ -82,7 +84,7 @@ async function Results({ searchParams }: PageProps<"/terms">) {
           />
           {rangeKey !== DEFAULT_RANGE && <input type="hidden" name="since" value={rangeKey} />}
           <button className="rounded-md btn-primary px-4 py-1.5 text-sm font-medium">Search</button>
-        </form>
+        </Form>
 
         {suggestions.length > 0 && (
           <div className="flex flex-wrap items-center gap-1">

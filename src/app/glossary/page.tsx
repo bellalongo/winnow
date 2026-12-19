@@ -11,6 +11,7 @@ import { AppearanceSync } from "../appearance";
 import { Highlight } from "../highlight";
 import { MathText } from "../math-text";
 import { LoadingText } from "@/app/dots";
+import Form from "next/form";
 
 
 export const metadata = { title: "Glossary · Winnow" };
@@ -76,7 +77,7 @@ async function Glossary({ searchParams }: PageProps<"/glossary">) {
   return (
     <div className="space-y-6">
       <AppearanceSync settings={settings} />
-      <form action="/glossary" className="flex gap-2">
+      <Form action="/glossary" className="flex gap-2">
         <input
           name="q"
           defaultValue={q}
@@ -84,7 +85,7 @@ async function Glossary({ searchParams }: PageProps<"/glossary">) {
           className="flex-1 rounded-md border border-line bg-surface px-4 py-1.5"
         />
         <button className="btn-primary rounded-md px-4 py-1.5 font-bold">Search</button>
-      </form>
+      </Form>
 
       {rows.length === 0 ? (
         <p className="rounded-3xl border border-dashed border-line p-8 text-center text-sm text-muted">
