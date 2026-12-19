@@ -485,8 +485,8 @@ function FlagButton({ author }: { author: AuthorConnection }) {
       className="shrink-0 text-xs hover:text-amber-600"
       onClass="font-medium text-amber-600"
       offClass="text-muted"
-      onTitle="Saved authors boost a paper's relevance and are listed under Saved"
-      offTitle="Saved authors boost a paper's relevance and are listed under Saved"
+      onTitle="Saved authors boost a paper's relevance and are listed under Authors"
+      offTitle="Saved authors boost a paper's relevance and are listed under Authors"
       onContent="★ Saved"
       offContent="Save"
     />

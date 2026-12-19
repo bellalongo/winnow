@@ -120,8 +120,8 @@ async function UserBar({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       <Link href="/glossary" className="hover:text-fg hover:underline" title="Key terms you've saved while reading">
         Glossary
       </Link>
-      <Link href="/authors" className="hover:text-fg hover:underline" title="Your saved authors">
-        ★ Saved <span className="font-bold text-accent">{saved}</span>
+      <Link href="/authors" className="hover:text-fg hover:underline" title="Authors you follow">
+        ★ Authors <span className="font-bold text-accent">{saved}</span>
       </Link>
       <span className="hidden text-faint sm:inline">|</span>
       <Link href="/settings" className="hover:text-fg hover:underline">

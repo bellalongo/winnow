@@ -10,7 +10,7 @@ import { MathText } from "../math-text";
 import { ToggleButton } from "../toggle-button";
 import { LoadingText } from "@/app/dots";
 
-export const metadata = { title: "Saved authors · Winnow" };
+export const metadata = { title: "Authors · Winnow" };
 
 export default function SavedAuthorsPage() {
   return (
@@ -19,7 +19,7 @@ export default function SavedAuthorsPage() {
         <Link href="/" className="text-sm text-muted hover:text-fg">
           ← Feed
         </Link>
-        <h1 className="mt-2 text-5xl">Saved authors</h1>
+        <h1 className="mt-2 text-5xl">Your authors</h1>
       </header>
       <Suspense fallback={<p className="text-sm text-muted"><LoadingText>Loading</LoadingText></p>}>
         <SavedAuthors />
