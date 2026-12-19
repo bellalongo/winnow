@@ -737,9 +737,9 @@ body {
 
 /* While something is loading (aria-busy), the cursor is the planet in the current theme's colours.
    ThemeFavicon sets --cursor-busy; until then it's the usual "working" arrow. */
-[aria-busy="true"],
-[aria-busy="true"] *,
-[data-loading] button {
+:root:not([data-busy-cursor="live"]) [aria-busy="true"],
+:root:not([data-busy-cursor="live"]) [aria-busy="true"] *,
+:root:not([data-busy-cursor="live"]) [data-loading] button {
   cursor: var(--cursor-busy, progress) !important;
 }
 /* With a mouse, BusyCursor draws the planet with a spinning ring while anything is loading,

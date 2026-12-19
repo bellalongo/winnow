@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react";
 
 /** Anything loading: buttons waiting on the server (aria-busy / data-loading) and "Loading…" text. */
 const BUSY = '[aria-busy="true"], [data-loading]';
+/** Quick things (most clicks) finish before this, so the planet only appears for real waits. */
+const DELAY_MS = 400;
 
 /**
  * Whenever anything is loading (a page you clicked through to, a button waiting on the server, a
  * "Loading…" message), the mouse cursor becomes the Winnow planet with its ring spinning. Browsers only
  * allow still images as cursors, so this hides the real one (globals.css) and draws the planet at the
- * mouse instead. Mouse and trackpad only, not touch.
+ * mouse instead. Only for waits longer than DELAY_MS, so quick clicks don't flash it. Mouse and trackpad only.
  */
 export function BusyCursor() {
   const [busy, setBusy] = useState(false);
@@ -23,6 +25,8 @@ export function BusyCursor() {
     let navigatingFrom: string | null = null;
     let navTimer: ReturnType<typeof setTimeout> | undefined;
     let frame = 0;
+    let busySince: number | null = null;
+    let delayTimer: ReturnType<typeof setTimeout> | undefined;
 
     const place = () => {
       const p = pos.current;
@@ -34,8 +38,16 @@ export function BusyCursor() {
       if (navigatingFrom !== null && location.href !== navigatingFrom) endNavigation();
       // Pages you've left can stay in the document, hidden, so only count what's on screen.
       const now = navigatingFrom !== null || [...document.querySelectorAll(BUSY)].some((e) => e.checkVisibility());
+      if (!now) {
+        busySince = null;
+        clearTimeout(delayTimer);
+      } else if (busySince === null) {
+        busySince = Date.now();
+        delayTimer = setTimeout(schedule, DELAY_MS);
+      }
+      const waitedLongEnough = busySince !== null && Date.now() - busySince >= DELAY_MS;
       // Until the mouse has moved we don't know where to draw the planet, so keep the real cursor.
-      const on = now && pos.current !== null;
+      const on = waitedLongEnough && pos.current !== null;
       if (on) root.dataset.busyNow = "";
       else delete root.dataset.busyNow;
       setBusy(on);
@@ -93,6 +105,7 @@ export function BusyCursor() {
       delete root.dataset.busyCursor;
       delete root.dataset.busyNow;
       cancelAnimationFrame(frame);
+      clearTimeout(delayTimer);
       clearTimeout(navTimer);
       mo.disconnect();
       document.removeEventListener("click", click);
