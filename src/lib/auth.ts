@@ -34,6 +34,17 @@ export const auth = betterAuth({
     },
   },
   emailAndPassword: { enabled: true, minPasswordLength: 8 },
+  // Direct requests to /api/auth (the login form has its own check, in src/lib/rate-limit.ts). Kept in
+  // the database so the limit holds across every server instance; on by default in production only.
+  rateLimit: {
+    storage: "database",
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/email": { window: 300, max: 10 },
+      "/sign-up/email": { window: 3600, max: 5 },
+    },
+  },
   telemetry: { enabled: false },
   plugins: [nextCookies()], // keep last
 });
