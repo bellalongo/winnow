@@ -2,57 +2,113 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const BUSY = '[aria-busy="true"]';
+/** Anything loading: buttons waiting on the server (aria-busy / data-loading) and "Loading…" text. */
+const BUSY = '[aria-busy="true"], [data-loading]';
 
 /**
- * While the mouse is over something that's loading (aria-busy), the cursor becomes the Winnow planet
- * with its ring spinning. Browsers only allow still images as cursors, so this hides the real one there
- * (see globals.css) and draws the planet at the mouse instead. Mouse and trackpad only, not touch.
+ * Whenever anything is loading (a page you clicked through to, a button waiting on the server, a
+ * "Loading…" message), the mouse cursor becomes the Winnow planet with its ring spinning. Browsers only
+ * allow still images as cursors, so this hides the real one (globals.css) and draws the planet at the
+ * mouse instead. Mouse and trackpad only, not touch.
  */
 export function BusyCursor() {
-  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
   const el = useRef<HTMLDivElement>(null);
-  const pos = useRef({ x: -100, y: -100 });
+  const pos = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const root = document.documentElement;
     root.dataset.busyCursor = "live";
+    let navigatingFrom: string | null = null;
+    let navTimer: ReturnType<typeof setTimeout> | undefined;
+    let frame = 0;
+
     const place = () => {
-      if (el.current) el.current.style.transform = `translate(${pos.current.x - 14}px, ${pos.current.y - 14}px)`;
+      const p = pos.current;
+      if (el.current && p) el.current.style.transform = `translate(${p.x - 14}px, ${p.y - 14}px)`;
     };
-    const check = () => {
-      const { x, y } = pos.current;
-      const over = !!document.elementFromPoint(x, y)?.closest(BUSY);
-      setShow(over);
-      if (over) place();
+    const update = () => {
+      frame = 0;
+      // A page change is done once the address changes (Next updates it when the new page is shown).
+      if (navigatingFrom !== null && location.href !== navigatingFrom) endNavigation();
+      // Pages you've left can stay in the document, hidden, so only count what's on screen.
+      const now = navigatingFrom !== null || [...document.querySelectorAll(BUSY)].some((e) => e.checkVisibility());
+      // Until the mouse has moved we don't know where to draw the planet, so keep the real cursor.
+      const on = now && pos.current !== null;
+      if (on) root.dataset.busyNow = "";
+      else delete root.dataset.busyNow;
+      setBusy(on);
+      if (on) place();
+      if (navigatingFrom !== null) frame = requestAnimationFrame(update);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const endNavigation = () => {
+      navigatingFrom = null;
+      clearTimeout(navTimer);
+    };
+    // Clicking a link to another page of the site.
+    const click = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.search === location.search) return; // same page or #anchor
+      navigatingFrom = location.href;
+      clearTimeout(navTimer);
+      navTimer = setTimeout(() => {
+        endNavigation();
+        schedule();
+      }, 15_000);
+      schedule();
     };
     const move = (e: PointerEvent) => {
       pos.current = { x: e.clientX, y: e.clientY };
-      if ((e.target as Element | null)?.closest?.(BUSY)) {
-        setShow(true);
-        place();
-      } else setShow(false);
+      if (root.dataset.busyNow !== undefined) place();
+      else if (!pos.current) schedule();
     };
-    const leave = () => setShow(false);
-    // Loading can start or end while the mouse sits still.
-    const mo = new MutationObserver(check);
-    mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["aria-busy"], childList: true });
+    const firstMove = () => schedule();
+    const leave = () => {
+      pos.current = null;
+      schedule();
+    };
+
+    const mo = new MutationObserver(schedule);
+    mo.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["aria-busy", "data-loading"],
+    });
+    document.addEventListener("click", click);
     window.addEventListener("pointermove", move, { passive: true });
-    document.addEventListener("pointerleave", leave);
+    window.addEventListener("pointermove", firstMove, { once: true, passive: true });
+    document.documentElement.addEventListener("pointerleave", leave);
+    window.addEventListener("popstate", schedule);
+    schedule();
     return () => {
       delete root.dataset.busyCursor;
+      delete root.dataset.busyNow;
+      cancelAnimationFrame(frame);
+      clearTimeout(navTimer);
       mo.disconnect();
+      document.removeEventListener("click", click);
       window.removeEventListener("pointermove", move);
-      document.removeEventListener("pointerleave", leave);
+      window.removeEventListener("pointermove", firstMove);
+      document.documentElement.removeEventListener("pointerleave", leave);
+      window.removeEventListener("popstate", schedule);
     };
   }, []);
 
   useEffect(() => {
-    if (show && el.current) el.current.style.transform = `translate(${pos.current.x - 14}px, ${pos.current.y - 14}px)`;
-  }, [show]);
+    const p = pos.current;
+    if (busy && el.current && p) el.current.style.transform = `translate(${p.x - 14}px, ${p.y - 14}px)`;
+  }, [busy]);
 
-  if (!show) return null;
+  if (!busy) return null;
   const front = "M28.5 16a12.5 4 0 0 1-25 0";
   const back = "M3.5 16a12.5 4 0 0 1 25 0";
   const ring = (d: string) => (

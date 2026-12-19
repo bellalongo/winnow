@@ -32,11 +32,12 @@ export function ToggleButton({
   offLabel?: string;
 }) {
   const [shown, setShown] = useOptimistic(on);
-  const [, startTransition] = useTransition();
+  const [pending, startTransition] = useTransition();
   return (
     <button
       type="button"
       aria-pressed={shown}
+      data-loading={pending || undefined}
       aria-label={shown ? onLabel : offLabel}
       title={shown ? onTitle : offTitle}
       className={`${className} ${shown ? onClass : offClass}`}

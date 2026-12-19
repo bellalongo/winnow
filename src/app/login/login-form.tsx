@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { signIn, signUp } from "./actions";
+import { LoadingText } from "../dots";
 
 const input =
   "w-full rounded-md border border-line bg-surface px-4 py-2 text-sm";
@@ -67,7 +68,7 @@ export function LoginForm({ note }: { note: string | null }) {
           disabled={pending}
           className="w-full rounded-md btn-primary py-2 text-sm font-medium disabled:opacity-50"
         >
-          {pending ? "One moment…" : isSignUp ? "Create account" : "Sign in"}
+          {pending ? <LoadingText>One moment</LoadingText> : isSignUp ? "Create account" : "Sign in"}
         </button>
       </form>
       {note && isSignUp && (

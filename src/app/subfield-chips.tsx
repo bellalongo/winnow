@@ -11,10 +11,10 @@ export function SubfieldChips({ categories, selected }: { categories: { code: st
     else next.add(code);
     return next;
   });
-  const [, startTransition] = useTransition();
+  const [pending, startTransition] = useTransition();
 
   return (
-    <ul className="mt-1.5 flex flex-wrap gap-1.5">
+    <ul className="mt-1.5 flex flex-wrap gap-1.5" data-loading={pending || undefined}>
       {categories.map((c) => {
         const active = on.has(c.code);
         return (
