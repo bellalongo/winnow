@@ -9,6 +9,7 @@ const input =
 /** `note`: who can create an account (e.g. ".edu emails only"), shown on the form. */
 export function LoginForm({ note }: { note: string | null }) {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [showPassword, setShowPassword] = useState(false);
   const [signInState, signInAction, signingIn] = useActionState(signIn, undefined);
   const [signUpState, signUpAction, signingUp] = useActionState(signUp, undefined);
   const isSignUp = mode === "signup";
@@ -27,15 +28,40 @@ export function LoginForm({ note }: { note: string | null }) {
           autoComplete="email"
           className={input}
         />
-        <input
-          name="password"
-          type="password"
-          required
-          minLength={8}
-          placeholder={isSignUp ? "Password (8+ characters)" : "Password"}
-          autoComplete={isSignUp ? "new-password" : "current-password"}
-          className={input}
-        />
+        <div className="relative">
+          <input
+            name="password"
+            type={showPassword ? "text" : "password"}
+            required
+            minLength={8}
+            placeholder={isSignUp ? "Password (8+ characters)" : "Password"}
+            autoComplete={isSignUp ? "new-password" : "current-password"}
+            className={`${input} pr-11`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            title={showPassword ? "Hide password" : "Show password"}
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-muted hover:text-accent-text"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-[18px] w-[18px]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.8}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+              {showPassword && <path d="M4 4l16 16" />}
+            </svg>
+          </button>
+        </div>
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
         <button
           disabled={pending}
