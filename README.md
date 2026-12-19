@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://astrowinnow.vercel.app"><img src="docs/images/banner.png" alt="Winnow: your daily astro-ph, notes, and annotations" width="820"></a>
+  <a href="https://astrowinnow.com"><img src="docs/images/banner.png" alt="Winnow: your daily astro-ph, notes, and annotations" width="820"></a>
 </p>
 
 <p align="center">
@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://astrowinnow.vercel.app"><img alt="Open Winnow" src="https://img.shields.io/badge/✦_open-astrowinnow.vercel.app-a45d8f?style=for-the-badge&labelColor=3a2b64"></a>
+  <a href="https://astrowinnow.com"><img alt="Open Winnow" src="https://img.shields.io/badge/✦_open-astrowinnow.com-a45d8f?style=for-the-badge&labelColor=3a2b64"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-6e4084?style=for-the-badge&labelColor=3a2b64"></a>
   <img alt="Next.js 16" src="https://img.shields.io/badge/next.js-16-cb798c?style=for-the-badge&labelColor=3a2b64">
   <img alt="No AI by default" src="https://img.shields.io/badge/AI-off_by_default-f2a49b?style=for-the-badge&labelColor=3a2b64">
