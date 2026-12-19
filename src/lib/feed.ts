@@ -6,7 +6,7 @@ import { RANGES, type Range } from "./ranges";
 import { scorePaper, type Reason, type ScoredAuthor } from "./relevance";
 
 /** new = Inbox (everything unread), queue = your "To read" list. */
-export const VIEWS = ["new", "queue", "progress", "starred", "read", "all"] as const;
+export const VIEWS = ["new", "queue", "progress", "read", "starred", "all"] as const;
 export type View = (typeof VIEWS)[number];
 
 export type FeedPaper = schema.Paper & {

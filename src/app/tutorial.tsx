@@ -52,7 +52,7 @@ const STEPS: Step[] = [
       <>
         Add <b>keywords</b> like &ldquo;brown dwarfs&rdquo; or &ldquo;JWST&rdquo;.
       </>,
-      <>Papers that mention them, or are by authors you&apos;ve saved, rank higher.</>,
+      <>Papers that mention them, or are by authors you follow, rank higher. Changing them re-ranks your feed.</>,
     ],
     demo: (
       <div className="flex flex-wrap gap-1.5">
@@ -75,7 +75,8 @@ const STEPS: Step[] = [
         Choose <b>Today</b>, <b>Last 3 days</b>, or <b>Last week</b>, then click <b>Fetch papers</b>.
       </>,
       <>
-        Your <b>Inbox</b> fills with that range, most relevant first, with a Top 5 at the top.
+        Your <b>Inbox</b> fills with that range, most relevant first, with a Top 5 at the top. Lists show 5 papers at a
+        time; <b>Show more</b> loads the next 5.
       </>,
     ],
     demo: (
@@ -102,7 +103,7 @@ const STEPS: Step[] = [
       <>
         <b className="text-emerald-700 dark:text-emerald-300">Mark read</b> when you&apos;re done, or <b>Skip</b> it.
       </>,
-      <>Tabs above the feed (To read, In progress, Starred, Read) collect each list.</>,
+      <>Tabs above the feed (To read, In progress, Read, Starred) collect each list.</>,
     ],
     demo: (
       <div className="flex flex-wrap items-center gap-1.5">
@@ -161,7 +162,7 @@ const STEPS: Step[] = [
         <b>Glossary</b>: your key terms.
       </>,
       <>
-        <b>Authors</b>: authors you follow.
+        <b>Authors</b>: authors you follow. Click any author&apos;s name, then <b>☆ Save author</b> to add them.
       </>,
     ],
     demo: (
@@ -185,7 +186,8 @@ const STEPS: Step[] = [
     points: [
       <>Pick a colour theme (the planet icon changes with it) and light or dark mode.</>,
       <>Choose your highlight colours.</>,
-      <>Replay this tour from there anytime.</>,
+      <>Replay this tour from there anytime; Winnow&apos;s code is linked at the bottom.</>,
+      <>While something loads, your cursor turns into the planet with its ring spinning.</>,
     ],
   },
 ];

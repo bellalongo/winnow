@@ -29,19 +29,20 @@ Winnow pulls each day's **astro-ph** papers from arXiv, ranks them by your keywo
 <td width="50%" valign="top">
 
 ### ☆ The feed
-- **Top 5 for you**, then more matches and everything else, 5 at a time
+- **Top 5 for you**, then more matches and everything else, 5 at a time with **Show more**
 - A **relevance score** for every paper (hover for the breakdown)
 - **Key terms**, methods, data and software pulled from each paper
 - The **first, most-cited and last figures**, with captions on hover
-- **To read**, **In progress**, **Starred** and **Read** lists
+- **To read**, **In progress**, **Read** and **Starred** lists
+- Add or remove keywords and the feed re-ranks, with a pop-up while it works
 
 </td>
 <td width="50%" valign="top">
 
 ### ✎ The reader
 - **Highlight** in four colours and **comment**; sticky notes anywhere
-- A **page counter**, and it **saves your spot** in every paper
-- Select a word to make it a **key term** with your own definition
+- A **page counter** with jump-to-page, and it **saves your spot** in every paper
+- Select a word to make it a **key term** with your own definition (rename or edit it later)
 - An **Authors** tab: their other papers you've read or saved
 - LaTeX in titles and abstracts, rendered with KaTeX
 
@@ -52,16 +53,16 @@ Winnow pulls each day's **astro-ph** papers from arXiv, ranks them by your keywo
 
 ### ★ Authors
 - Author pages with institution and research areas (via OpenAlex)
-- **Save** authors you follow; they're starred across the app
-- A private note on each author
+- **☆ Save author** on any author page; they're starred across the app and listed under **Authors** in the top bar
+- A private note on each author, plus your notes on their papers
 
 </td>
 <td valign="top">
 
 ### ◐ Your library
-- **My papers**: every note and highlight, searchable
+- **My papers**: notes, collapsible highlights, authors and figures for every paper, all searchable
 - **Glossary** of your key terms, and **Search terms** across papers
-- Eight colour themes from the Paranal colormaps, light or dark
+- Eight colour themes from the Paranal colormaps, light or dark; the planet icon (and the loading cursor, with its spinning ring) match
 
 </td>
 </tr>
@@ -70,6 +71,12 @@ Winnow pulls each day's **astro-ph** papers from arXiv, ranks them by your keywo
 <p align="center">
   <img src="docs/images/reader.png" alt="The reader: a PDF with a highlight, and the Annotations panel beside it" width="820">
 </p>
+
+### 🔒 Accounts and privacy
+- Sign up with a university (.edu) email on [astrowinnow.com](https://astrowinnow.com); a show-password button on the login page
+- Every account's notes, highlights, lists and authors are private to it
+- Login attempts are limited, and pages send standard security headers
+- **No AI by default**: digests come from the papers themselves, and definitions are written by you
 
 ---
 
@@ -90,7 +97,7 @@ The database (`data/papers.db`) is created and migrated on start. Create an acco
 <details>
 <summary><b>How the ranking and digests work</b></summary>
 
-- **Relevance score** (0–100): keyword in title +3, in abstract +1, saved author +5, author you've read +2. Weights live in `src/lib/relevance.ts`.
+- **Relevance score** (0–100): keyword in title +3, in abstract +1, author you follow +5, author you've read +2. Weights live in `src/lib/relevance.ts`.
 - **Key terms**: astronomy concepts from the [Unified Astronomy Thesaurus](https://astrothesaurus.org) and named objects (NGC 628, SN 1987A, GJ 3470 b…) that are central to the paper but not common across your library; vague words are filtered out. When a paper's full text is downloaded, terms come from the whole paper.
 - **Methods / ML / data / software**: curated lists in `src/lib/local-digest.ts` (photometry, light curve modeling, MOSFiT, Bagpipes, Prospector, …) that you can extend.
 - **Key points**: the abstract's most informative sentences.
