@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { RANGES, isRange, type Range } from "@/lib/ranges";
 import { fetchPapers } from "./actions";
 import { Dropdown } from "./dropdown";
+import { Toast } from "./toast";
 
 const OPTIONS = (Object.keys(RANGES) as Range[]).map((value) => ({ value, label: RANGES[value].label }));
 
@@ -23,11 +23,7 @@ export function FetchButton() {
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   // The result shows as a small pop-up in the corner and fades after a few seconds.
-  useEffect(() => {
-    if (!message) return;
-    const t = setTimeout(() => setMessage(null), 7000);
-    return () => clearTimeout(t);
-  }, [message]);
+  const dismiss = useCallback(() => setMessage(null), []);
 
   const showInInbox = (r: Range) => {
     const next = new URLSearchParams(params);
@@ -76,24 +72,7 @@ export function FetchButton() {
           {pending ? "Fetching…" : "Fetch papers"}
         </button>
       </div>
-      {(pending || message) &&
-        createPortal(
-          <div
-            role="status"
-            className="toast-in bubble fixed bottom-5 right-5 z-50 flex max-w-sm items-start gap-3 rounded-xl border bg-surface px-4 py-3 font-mono text-xs text-fg-2"
-          >
-            <span className="text-accent" aria-hidden>
-              {pending ? "⋯" : "✦"}
-            </span>
-            <span className="flex-1">{pending ? "Asking arXiv…" : message}</span>
-            {!pending && (
-              <button onClick={() => setMessage(null)} className="text-faint hover:text-fg" aria-label="Dismiss">
-                ×
-              </button>
-            )}
-          </div>,
-          document.body,
-        )}
+      <Toast pending={pending} pendingText="Asking arXiv…" message={message} onDismiss={dismiss} />
     </div>
   );
 }

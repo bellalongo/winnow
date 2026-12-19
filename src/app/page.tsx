@@ -4,7 +4,7 @@ import { and, asc, count, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getFeed, getViewCounts, inboxSince, VIEWS, type View } from "@/lib/feed";
 import { RANGES, isRange, type Range } from "@/lib/ranges";
-import { addKeyword, removeInterest } from "./actions";
+import { KeywordList } from "./keyword-list";
 import { ASTRO_CATEGORIES } from "@/lib/astro";
 import { requireUser } from "@/lib/session";
 import { getCachedInsights } from "@/lib/insights";
@@ -185,30 +185,7 @@ async function Interests() {
           <p className="text-sm font-bold text-muted">
             Keywords
           </p>
-          <ul className="mt-1.5 flex flex-wrap gap-1.5">
-            {keywords.map((i) => (
-              <li key={i.id} className="flex items-center rounded-md border border-line bg-surface py-0.5 pl-3 pr-1">
-                {i.value}
-                <form action={removeInterest.bind(null, i.id)}>
-                  <button className="ml-1 rounded-md px-1.5 text-faint hover:text-red-500" aria-label={`Remove ${i.value}`}>
-                    ×
-                  </button>
-                </form>
-              </li>
-            ))}
-            {keywords.length === 0 && <li className="text-faint">None yet. Add a few below to get recommendations.</li>}
-          </ul>
-          <form action={addKeyword} className="mt-2 flex gap-2">
-            <input
-              name="value"
-              required
-              placeholder="e.g. stellar flares, M dwarfs, JWST"
-              className="flex-1 rounded-md border border-line bg-surface px-4 py-1.5"
-            />
-            <button className="rounded-md btn-primary px-4 py-1.5 font-medium">
-              Add
-            </button>
-          </form>
+          <KeywordList keywords={keywords.map(({ id, value }) => ({ id, value }))} />
         </div>
       </div>
     </details>
