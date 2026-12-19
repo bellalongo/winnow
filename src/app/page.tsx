@@ -17,6 +17,7 @@ import { FetchButton } from "./fetch-button";
 import { PaperCard } from "./paper-card";
 import { LoadMore } from "./load-more";
 import { Tutorial } from "./tutorial";
+import { LoadingText } from "./dots";
 
 const VIEW_LABELS: Record<View, string> = {
   new: "Inbox",
@@ -83,7 +84,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
         <Interests />
       </Suspense>
 
-      <Suspense fallback={<p className="text-sm text-muted">Loading papers…</p>}>
+      <Suspense fallback={<p className="text-sm text-muted"><LoadingText>Loading papers</LoadingText></p>}>
         <Feed searchParams={searchParams} />
       </Suspense>
     </main>

@@ -6,6 +6,7 @@ import { RANGES, isRange, type Range } from "@/lib/ranges";
 import { fetchPapers } from "./actions";
 import { Dropdown } from "./dropdown";
 import { Toast } from "./toast";
+import { LoadingText } from "./dots";
 
 const OPTIONS = (Object.keys(RANGES) as Range[]).map((value) => ({ value, label: RANGES[value].label }));
 
@@ -34,7 +35,7 @@ export function FetchButton() {
   };
 
   return (
-    <div className="text-sm">
+    <div className="text-sm" aria-busy={pending}>
       <div className="flex items-center gap-2">
         <Dropdown
           label="Time range"
@@ -69,7 +70,7 @@ export function FetchButton() {
           }
           className="btn-primary rounded-md px-4 py-1.5 font-bold disabled:opacity-50"
         >
-          {pending ? "Fetching…" : "Fetch papers"}
+          {pending ? <LoadingText>Fetching</LoadingText> : "Fetch papers"}
         </button>
       </div>
       <Toast pending={pending} pendingText="Asking arXiv…" message={message} onDismiss={dismiss} />

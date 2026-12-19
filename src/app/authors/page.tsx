@@ -8,6 +8,7 @@ import { toggleAuthorFlag } from "../actions";
 import { AppearanceSync } from "../appearance";
 import { MathText } from "../math-text";
 import { ToggleButton } from "../toggle-button";
+import { LoadingText } from "@/app/dots";
 
 export const metadata = { title: "Saved authors · Winnow" };
 
@@ -20,7 +21,7 @@ export default function SavedAuthorsPage() {
         </Link>
         <h1 className="mt-2 text-5xl">Saved authors</h1>
       </header>
-      <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+      <Suspense fallback={<p className="text-sm text-muted"><LoadingText>Loading</LoadingText></p>}>
         <SavedAuthors />
       </Suspense>
     </main>

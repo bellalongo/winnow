@@ -10,6 +10,7 @@ import { findDefinition, tidyPdfText, type FoundDefinition } from "@/lib/define"
 import { hl, PALETTE_DEFS } from "@/lib/palettes";
 import { CommentIcon, StickyIcon } from "../../icons";
 import type { AnnotationPatch } from "./actions";
+import { LoadingText } from "@/app/dots";
 
 // Must be set in the same module that renders <Document>/<Page> (see react-pdf docs).
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
@@ -370,7 +371,7 @@ export default function PdfViewer(props: Props) {
               <span className="tabular-nums">of {numPages}</span>
             </label>
           ) : (
-            "Loading…"
+            <LoadingText>Loading</LoadingText>
           )}
           {placingSticky ? (
             <span className="whitespace-normal font-medium text-accent">· Click a page to place the note (Esc to cancel)</span>
@@ -453,7 +454,7 @@ export default function PdfViewer(props: Props) {
             setNumPages(doc.numPages);
           }}
           suspense={false}
-          loading={<p className="p-8 text-center text-sm text-muted">Loading PDF from arXiv…</p>}
+          loading={<p className="p-8 text-center text-sm text-muted"><LoadingText>Loading PDF from arXiv</LoadingText></p>}
           error={<p className="p-8 text-center text-sm text-red-600">Couldn&apos;t load the PDF. Try the arXiv link instead.</p>}
           className="flex flex-col items-center gap-4"
         >

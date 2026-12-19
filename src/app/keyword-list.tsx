@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState, useTransition } from "react";
 import { addKeyword, removeInterest } from "./actions";
 import { Toast } from "./toast";
+import { LoadingText } from "./dots";
 
 /**
  * Your keywords, with × to remove one and a box to add more. Changing them re-ranks the whole feed,
@@ -29,7 +30,7 @@ export function KeywordList({ keywords }: { keywords: { id: number; value: strin
   };
 
   return (
-    <>
+    <div aria-busy={pending}>
       <ul className="mt-1.5 flex flex-wrap gap-1.5">
         {keywords.map((k) => {
           const going = pending && working?.removing === k.id;
@@ -47,7 +48,7 @@ export function KeywordList({ keywords }: { keywords: { id: number; value: strin
                     removeInterest(k.id),
                   )
                 }
-                className="ml-1 rounded-md px-1.5 text-faint hover:text-red-500 disabled:cursor-wait"
+                className="ml-1 rounded-md px-1.5 text-faint hover:text-red-500"
                 aria-label={`Remove ${k.value}`}
               >
                 ×
@@ -78,10 +79,10 @@ export function KeywordList({ keywords }: { keywords: { id: number; value: strin
           className="flex-1 rounded-md border border-line bg-surface px-4 py-1.5"
         />
         <button disabled={pending} className="rounded-md btn-primary px-4 py-1.5 font-medium disabled:opacity-50">
-          {pending && working?.removing === undefined ? "Adding…" : "Add"}
+          {pending && working?.removing === undefined ? <LoadingText>Adding</LoadingText> : "Add"}
         </button>
       </form>
       <Toast pending={pending} pendingText={working?.text ?? "Updating…"} message={message} onDismiss={dismiss} />
-    </>
+    </div>
   );
 }

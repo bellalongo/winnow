@@ -18,6 +18,7 @@ import { BADGE_TONES, type BadgeTone } from "../status";
 import { AddPaper } from "./add-paper";
 import { ExpandableNote } from "../expandable-note";
 import { PaperInsights } from "../paper-insights";
+import { LoadingText } from "@/app/dots";
 
 export const metadata = { title: "My papers · Winnow" };
 
@@ -49,7 +50,7 @@ export default function MyPapersPage(props: PageProps<"/papers">) {
         <h1 className="mt-2 text-5xl">My papers</h1>
       </header>
       <AddPaper />
-      <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+      <Suspense fallback={<p className="text-sm text-muted"><LoadingText>Loading</LoadingText></p>}>
         <MyPapers {...props} />
       </Suspense>
     </main>

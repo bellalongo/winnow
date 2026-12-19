@@ -25,11 +25,12 @@ import type { NewSelection, ReadingPosition } from "./pdf-viewer";
 import { BADGE_TONES, type BadgeTone } from "../../status";
 import { MathText } from "../../math-text";
 import { ToggleButton } from "../../toggle-button";
+import { LoadingText } from "@/app/dots";
 
 // pdf.js needs the browser, so skip server rendering for the viewer.
 const PdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
-  loading: () => <p className="p-8 text-center text-sm text-muted">Loading viewer…</p>,
+  loading: () => <p className="p-8 text-center text-sm text-muted"><LoadingText>Loading viewer</LoadingText></p>,
 });
 
 /** One author of this paper and the other papers by them you've interacted with. */
@@ -630,7 +631,7 @@ function NotesBox({ paperId, initial }: { paperId: string; initial: string }) {
     <div className="p-4">
       <div className="mb-1.5 flex items-baseline justify-between">
         <h2 className="font-mono text-xs font-bold">Notes</h2>
-        <span className="text-xs text-faint">{status === "saving" ? "Saving…" : status === "saved" ? "Saved" : ""}</span>
+        <span className="text-xs text-faint">{status === "saving" ? <LoadingText>Saving</LoadingText> : status === "saved" ? "Saved" : ""}</span>
       </div>
       <textarea
         value={text}

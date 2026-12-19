@@ -10,6 +10,7 @@ import { termHref } from "@/lib/terms";
 import { AppearanceSync } from "../appearance";
 import { Highlight } from "../highlight";
 import { MathText } from "../math-text";
+import { LoadingText } from "@/app/dots";
 
 
 export const metadata = { title: "Glossary · Winnow" };
@@ -21,7 +22,7 @@ export default function GlossaryPage(props: PageProps<"/glossary">) {
         <BackLink className="text-sm text-muted hover:text-fg">← Feed</BackLink>
         <h1 className="mt-2 text-5xl">Glossary</h1>
       </header>
-      <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+      <Suspense fallback={<p className="text-sm text-muted"><LoadingText>Loading</LoadingText></p>}>
         <Glossary {...props} />
       </Suspense>
     </main>

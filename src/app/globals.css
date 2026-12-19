@@ -734,3 +734,44 @@ body {
     --planet-bands: var(--ramp-3);
   }
 }
+
+/* While something is loading (aria-busy), the cursor is the planet in the current theme's colours.
+   ThemeFavicon sets --cursor-busy; until then it's the usual "working" arrow. */
+[aria-busy="true"],
+[aria-busy="true"] * {
+  cursor: var(--cursor-busy, progress) !important;
+}
+
+/* Hopping "..." on loading text (see dots.tsx). */
+.loading-dots {
+  display: inline-flex;
+  margin-left: 0.05em;
+}
+.loading-dots > span {
+  display: inline-block;
+  animation: dot-hop 1.2s ease-in-out infinite;
+}
+.loading-dots > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.loading-dots > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes dot-hop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-0.35em);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-dots > span {
+    animation: none;
+    opacity: 1;
+  }
+}

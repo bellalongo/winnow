@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { planetMarkup } from "./icons";
+import { planetCursorMarkup, planetMarkup } from "./icons";
 
-/** Recolours the browser-tab planet to match the current theme and light/dark mode (and follows changes). */
+/**
+ * Recolours the browser-tab planet to match the current theme and light/dark mode (and follows changes).
+ * Also sets --cursor-busy: the same planet as the mouse cursor while something is loading.
+ */
 export function ThemeFavicon() {
   useEffect(() => {
     const root = document.documentElement;
@@ -27,6 +30,11 @@ export function ThemeFavicon() {
       links.forEach((l) => {
         if (l.href !== href) l.href = href;
       });
+      const cursor = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32">${planetCursorMarkup({ ...colours, outline: v("tile") })}</svg>`;
+      root.style.setProperty(
+        "--cursor-busy",
+        `url("data:image/svg+xml,${encodeURIComponent(cursor)}") 14 14, progress`,
+      );
     };
     update();
     const mo = new MutationObserver(update);

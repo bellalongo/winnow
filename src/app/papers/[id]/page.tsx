@@ -13,11 +13,12 @@ import { Reader, type AuthorConnection } from "./reader";
 import { STATUS } from "../../status";
 import { MathText, plainTitle } from "../../math-text";
 import { ToggleButton } from "../../toggle-button";
+import { LoadingText } from "@/app/dots";
 
 export default function PaperPage(props: PageProps<"/papers/[id]">) {
   return (
     <main className="flex h-screen flex-col">
-      <Suspense fallback={<p className="p-8 text-sm text-muted">Loading paper…</p>}>
+      <Suspense fallback={<p className="p-8 text-sm text-muted"><LoadingText>Loading paper</LoadingText></p>}>
         <PaperReader {...props} />
       </Suspense>
     </main>

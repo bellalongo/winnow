@@ -6,6 +6,7 @@ import { getSettings } from "@/lib/settings";
 import { AppearanceSync } from "../appearance";
 import { signOut } from "../login/actions";
 import { SettingsForm } from "./settings-form";
+import { LoadingText } from "@/app/dots";
 
 export const metadata = { title: "Settings · Winnow" };
 
@@ -16,7 +17,7 @@ export default function SettingsPage() {
         <BackLink className="text-sm text-muted hover:text-fg">← Feed</BackLink>
         <h1 className="mt-2 text-5xl">Settings</h1>
       </header>
-      <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+      <Suspense fallback={<p className="text-sm text-muted"><LoadingText>Loading</LoadingText></p>}>
         <Settings />
       </Suspense>
     </main>

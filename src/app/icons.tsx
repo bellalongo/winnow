@@ -28,7 +28,13 @@ export function StickyIcon({ className = "h-4 w-4", fill = "none", title }: Icon
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
-      <path d="M17.25 12.5H13.5a1 1 0 0 0-1 1v3.75" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <path
+        d="M17.25 12.5H13.5a1 1 0 0 0-1 1v3.75"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -54,16 +60,47 @@ export function PlanetIcon({ className = "h-8 w-8" }: { className?: string }) {
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
       <rect width="32" height="32" rx="7" fill="var(--planet-tile)" />
       <g transform="rotate(-20 16 16)">
-        <path d="M3.5 16a12.5 4 0 0 1 25 0" fill="none" stroke="var(--planet-ring)" strokeWidth="2.2" strokeLinecap="round" />
+        <path
+          d="M3.5 16a12.5 4 0 0 1 25 0"
+          fill="none"
+          stroke="var(--planet-ring)"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
         <circle cx="16" cy="16" r="7.5" fill="var(--planet-body)" />
         <path d="M9.2 13.6h13.6M8.6 17.4h14.8" stroke="var(--planet-bands)" strokeWidth="1.3" strokeLinecap="round" />
-        <path d="M28.5 16a12.5 4 0 0 1-25 0" fill="none" stroke="var(--planet-ring)" strokeWidth="2.2" strokeLinecap="round" />
+        <path
+          d="M28.5 16a12.5 4 0 0 1-25 0"
+          fill="none"
+          stroke="var(--planet-ring)"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
       </g>
     </svg>
   );
 }
 
 /** The same planet as SVG text, in the given colours, for the browser-tab icon (keep in step with PlanetIcon). */
+/**
+ * The planet alone (no tile), for the "busy" cursor. `outline` traces it so it shows on any background.
+ * Drawn on a 32×32 grid like the icon.
+ */
+export function planetCursorMarkup(c: { bands: string; planet: string; ring: string; outline: string }) {
+  const ring = (d: string) =>
+    `<path d="${d}" fill="none" stroke="${c.outline}" stroke-width="4.4" stroke-linecap="round"/>` +
+    `<path d="${d}" fill="none" stroke="${c.ring}" stroke-width="2.2" stroke-linecap="round"/>`;
+  return (
+    `<g transform="rotate(-20 16 16)">` +
+    ring("M3.5 16a12.5 4 0 0 1 25 0") +
+    `<circle cx="16" cy="16" r="8.4" fill="${c.outline}"/>` +
+    `<circle cx="16" cy="16" r="7.5" fill="${c.planet}"/>` +
+    `<path d="M9.2 13.6h13.6M8.6 17.4h14.8" stroke="${c.bands}" stroke-width="1.3" stroke-linecap="round"/>` +
+    ring("M28.5 16a12.5 4 0 0 1-25 0") +
+    `</g>`
+  );
+}
+
 export function planetMarkup(c: { tile: string; bands: string; planet: string; ring: string }) {
   return (
     `<rect width="32" height="32" rx="7" fill="${c.tile}"/>` +

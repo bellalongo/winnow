@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { LoadingText } from "./dots";
 
 /**
  * The small pop-up in the bottom-right corner. While `pending`, it shows `pendingText` with "⋯";
@@ -33,7 +34,17 @@ export function Toast({
       <span className="text-accent" aria-hidden>
         {pending ? "⋯" : "✦"}
       </span>
-      <span className="flex-1">{pending ? pendingText : message}</span>
+      <span className="flex-1">
+        {pending ? (
+          pendingText.endsWith("…") ? (
+            <LoadingText>{pendingText.slice(0, -1)}</LoadingText>
+          ) : (
+            pendingText
+          )
+        ) : (
+          message
+        )}
+      </span>
       {!pending && (
         <button onClick={onDismiss} className="text-faint hover:text-fg" aria-label="Dismiss">
           ×

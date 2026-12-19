@@ -2,9 +2,17 @@
 
 import { useState, useTransition, type ReactNode } from "react";
 import { loadFeedCards, type FeedSection } from "./feed-actions";
+import { LoadingText } from "./dots";
 
 /** "Show more" for a feed section: fetches the next few paper cards from the server. */
-export function LoadMore(props: { view: string; range: string; section: FeedSection; shown: number; total: number; step?: number }) {
+export function LoadMore(props: {
+  view: string;
+  range: string;
+  section: FeedSection;
+  shown: number;
+  total: number;
+  step?: number;
+}) {
   const step = props.step ?? 10;
   const [extra, setExtra] = useState<ReactNode[]>([]);
   const [total, setTotal] = useState(props.total);
@@ -32,9 +40,10 @@ export function LoadMore(props: { view: string; range: string; section: FeedSect
         <button
           onClick={more}
           disabled={pending}
+          aria-busy={pending}
           className="block w-full rounded-3xl border border-dashed border-line p-4 text-center text-sm text-muted hover:text-fg disabled:opacity-60"
         >
-          {pending ? "Loading…" : error ? "Couldn't load. Try again" : `Show ${Math.min(step, left)} more`}{" "}
+          {pending ? <LoadingText>Loading</LoadingText> : error ? "Couldn't load. Try again" : `Show ${Math.min(step, left)} more`}{" "}
           {!pending && <span className="text-faint">({left} more papers)</span>}
         </button>
       )}

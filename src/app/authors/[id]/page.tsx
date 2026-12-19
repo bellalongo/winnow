@@ -17,6 +17,7 @@ import { BADGE_TONES, type BadgeTone } from "../../status";
 import { MathText } from "../../math-text";
 import { termHref, type TermKind } from "@/lib/terms";
 import { ToggleButton } from "../../toggle-button";
+import { LoadingText } from "@/app/dots";
 
 export default function AuthorPage(props: PageProps<"/authors/[id]">) {
   return (
@@ -24,7 +25,7 @@ export default function AuthorPage(props: PageProps<"/authors/[id]">) {
       <Link href="/" className="text-sm text-muted hover:text-fg">
         ← Feed
       </Link>
-      <Suspense fallback={<p className="text-sm text-muted">Loading author…</p>}>
+      <Suspense fallback={<p className="text-sm text-muted"><LoadingText>Loading author</LoadingText></p>}>
         <Author {...props} />
       </Suspense>
     </main>
@@ -237,7 +238,7 @@ async function Author({ params }: PageProps<"/authors/[id]">) {
         </Section>
       </div>
 
-      <Suspense fallback={<p className="text-sm text-faint">Loading their latest papers from arXiv…</p>}>
+      <Suspense fallback={<p className="text-sm text-faint"><LoadingText>Loading their latest papers from arXiv</LoadingText></p>}>
         <RecentOnArxiv name={author.name} known={new Set(ids)} />
       </Suspense>
     </div>
