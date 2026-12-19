@@ -712,3 +712,25 @@ body {
   --ramp-4: #97abd0;
   --ramp-5: #becde6;
 }
+
+/* The planet icon follows the mode: a light tile in light mode, a dark tile in dark mode. */
+:root {
+  --planet-tile: var(--ramp-5);
+  --planet-ring: var(--ramp-1);
+  --planet-body: var(--ramp-3);
+  --planet-bands: var(--ramp-2);
+}
+:root[data-mode="dark"] {
+  --planet-tile: var(--ramp-0);
+  --planet-ring: var(--ramp-5);
+  --planet-body: var(--ramp-4);
+  --planet-bands: var(--ramp-3);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-mode="system"] {
+    --planet-tile: var(--ramp-0);
+    --planet-ring: var(--ramp-5);
+    --planet-body: var(--ramp-4);
+    --planet-bands: var(--ramp-3);
+  }
+}

@@ -3,15 +3,21 @@
 import { useEffect } from "react";
 import { planetMarkup } from "./icons";
 
-/** Recolours the browser-tab planet to match the current theme (and follows theme changes). */
+/** Recolours the browser-tab planet to match the current theme and light/dark mode (and follows changes). */
 export function ThemeFavicon() {
   useEffect(() => {
     const root = document.documentElement;
     const update = () => {
       const css = getComputedStyle(root);
-      const v = (i: number) => css.getPropertyValue(`--ramp-${i}`).trim();
-      if (!v(0)) return;
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${planetMarkup({ tile: v(0), bands: v(3), planet: v(4), ring: v(5) })}</svg>`;
+      // Browsers hand back --planet-* already resolved to a colour; follow a var(--ramp-n) just in case.
+      const v = (name: string) => {
+        const value = css.getPropertyValue(`--planet-${name}`).trim();
+        const ref = value.match(/var\((--ramp-\d)\)/)?.[1];
+        return ref ? css.getPropertyValue(ref).trim() : value;
+      };
+      if (!v("tile")) return;
+      const colours = { tile: v("tile"), bands: v("bands"), planet: v("body"), ring: v("ring") };
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${planetMarkup(colours)}</svg>`;
       const href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
       const links = document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]');
       if (links.length === 0) {
@@ -24,8 +30,14 @@ export function ThemeFavicon() {
     };
     update();
     const mo = new MutationObserver(update);
-    mo.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => mo.disconnect();
+    mo.observe(root, { attributes: true, attributeFilter: ["data-theme", "data-mode"] });
+    // "Match system" follows the OS switching between light and dark.
+    const dark = window.matchMedia("(prefers-color-scheme: dark)");
+    dark.addEventListener("change", update);
+    return () => {
+      mo.disconnect();
+      dark.removeEventListener("change", update);
+    };
   }, []);
   return null;
 }

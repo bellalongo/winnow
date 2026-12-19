@@ -48,16 +48,16 @@ export function StarIcon({ className = "h-5 w-5", filled = false }: { className?
   );
 }
 
-/** Winnow's ringed planet, coloured from the current theme's ramp (see --ramp-* in globals.css). */
+/** Winnow's ringed planet, coloured from the current theme and mode (see --planet-* in globals.css). */
 export function PlanetIcon({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" rx="7" fill="var(--ramp-0)" />
+      <rect width="32" height="32" rx="7" fill="var(--planet-tile)" />
       <g transform="rotate(-20 16 16)">
-        <path d="M3.5 16a12.5 4 0 0 1 25 0" fill="none" stroke="var(--ramp-5)" strokeWidth="2.2" strokeLinecap="round" />
-        <circle cx="16" cy="16" r="7.5" fill="var(--ramp-4)" />
-        <path d="M9.2 13.6h13.6M8.6 17.4h14.8" stroke="var(--ramp-3)" strokeWidth="1.3" strokeLinecap="round" />
-        <path d="M28.5 16a12.5 4 0 0 1-25 0" fill="none" stroke="var(--ramp-5)" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M3.5 16a12.5 4 0 0 1 25 0" fill="none" stroke="var(--planet-ring)" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="16" cy="16" r="7.5" fill="var(--planet-body)" />
+        <path d="M9.2 13.6h13.6M8.6 17.4h14.8" stroke="var(--planet-bands)" strokeWidth="1.3" strokeLinecap="round" />
+        <path d="M28.5 16a12.5 4 0 0 1-25 0" fill="none" stroke="var(--planet-ring)" strokeWidth="2.2" strokeLinecap="round" />
       </g>
     </svg>
   );
