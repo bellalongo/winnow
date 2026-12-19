@@ -72,7 +72,7 @@ Winnow pulls each day's **astro-ph** papers from arXiv, ranks them by your keywo
   <img src="docs/images/reader.png" alt="The reader: a PDF with a highlight, and the Annotations panel beside it" width="820">
 </p>
 
-### 🔒 Accounts and privacy
+### ◇ Accounts and privacy
 - Sign up with a university (.edu) email on [astrowinnow.com](https://astrowinnow.com); a show-password button on the login page
 - Every account's notes, highlights, lists and authors are private to it
 - Login attempts are limited, and pages send standard security headers
