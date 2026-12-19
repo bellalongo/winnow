@@ -6,7 +6,25 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { signupAllowed } from "./signup-rules";
 
+/**
+ * Sign-in only accepts requests from the site's own address (BETTER_AUTH_URL). Accept its
+ * www / non-www twin too, so it keeps working whichever one the domain settings make primary.
+ */
+function siteOrigins(): string[] {
+  const raw = process.env.BETTER_AUTH_URL;
+  if (!raw) return [];
+  try {
+    const url = new URL(raw);
+    if (url.hostname === "localhost" || /^[\d.]+$/.test(url.hostname)) return [url.origin];
+    const twin = url.hostname.startsWith("www.") ? url.hostname.slice(4) : `www.${url.hostname}`;
+    return [url.origin, `${url.protocol}//${twin}${url.port ? `:${url.port}` : ""}`];
+  } catch {
+    return [];
+  }
+}
+
 export const auth = betterAuth({
+  trustedOrigins: siteOrigins(),
   database: drizzleAdapter(db, { provider: "sqlite", schema }),
   user: {
     validateUserInfo: ({ user, source }) => {
