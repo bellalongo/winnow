@@ -167,7 +167,7 @@ function FigureSkeleton() {
   return (
     <div className="grid animate-pulse grid-cols-3 gap-2">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-[17rem] rounded-lg bg-chip" />
+        <div key={i} className="h-[9rem] rounded-lg bg-chip sm:h-[17rem]" />
       ))}
     </div>
   );
@@ -228,7 +228,7 @@ function FigureThumb({ role, figure }: PickedFigure) {
           src={figure.imageUrl}
           alt={`${figure.label}: ${figure.caption.slice(0, 120)}`}
           loading="lazy"
-          className="h-60 w-full bg-white object-contain p-1.5"
+          className="h-28 w-full bg-white object-contain p-1 sm:h-60 sm:p-1.5"
         />
         <div className="border-t border-zinc-100 bg-white px-2 py-1 text-center text-xs font-medium text-zinc-700">
           {figure.label}

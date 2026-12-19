@@ -77,9 +77,9 @@ async function PaperReader({ params, searchParams }: PageProps<"/papers/[id]">) 
   return (
     <>
       <AppearanceSync settings={settings} />
-      <header className="flex items-start gap-4 border-b border-line bg-surface px-5 py-3">
-        <BackLink className="mt-0.5 text-sm text-muted hover:text-fg">← Feed</BackLink>
-        <div className="min-w-0 flex-1">
+      <header className="flex flex-wrap items-start gap-x-4 gap-y-2 border-b border-line bg-surface px-3 py-3 sm:flex-nowrap sm:px-5">
+        <BackLink className="mt-0.5 whitespace-nowrap text-sm text-muted hover:text-fg">← Feed</BackLink>
+        <div className="order-last w-full min-w-0 sm:order-none sm:w-auto sm:flex-1">
           <h1 className="truncate font-sans text-base font-bold" title={plainTitle(paper.title)}>
             <MathText text={paper.title} />
           </h1>
@@ -100,7 +100,7 @@ async function PaperReader({ params, searchParams }: PageProps<"/papers/[id]">) 
             {hiddenCount > 0 && ` +${hiddenCount} more`} · {paper.id} · {paper.primaryCategory}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2 text-xs">
+        <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap text-xs sm:ml-0">
           <a href={paper.absUrl} target="_blank" rel="noreferrer" className="text-accent hover:underline">
             arXiv
           </a>

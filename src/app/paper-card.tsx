@@ -37,11 +37,11 @@ export function PaperCard({
 
   return (
     <article
-      className={`rounded-3xl border bg-surface p-6 bubble bubble-hover transition hover:-translate-y-0.5 ${
+      className={`rounded-3xl border bg-surface p-4 sm:p-6 bubble bubble-hover transition hover:-translate-y-0.5 ${
         rank ? "border-accent-solid/40 ring-1 ring-accent-solid/15" : "border-line"
       } ${paper.status === "skipped" ? "opacity-50" : ""}`}
     >
-      <div className="flex items-start gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
         <div className="min-w-0 flex-1 space-y-3">
           <div className="space-y-2">
             {(paper.relevance > 0 || rank) && <RelevanceRow paper={paper} rank={rank} />}
@@ -125,7 +125,7 @@ export function PaperCard({
           </div>
         </div>
 
-        <div className="flex w-[6.5rem] shrink-0 flex-col items-stretch gap-1.5 text-center">
+        <div className="flex shrink-0 items-stretch gap-1.5 border-t border-line pt-3 text-center sm:w-[6.5rem] sm:flex-col sm:border-0 sm:pt-0 [&>*]:flex-1 sm:[&>*]:flex-none">
           <ToggleButton
             on={!!paper.queued}
             action={toggleQueue.bind(null, paper.id)}

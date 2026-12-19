@@ -400,7 +400,7 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
   return (
     <button
       onClick={onClick}
-      className={`-mb-px flex-1 border-b-2 px-3 py-2.5 ${active ? "border-accent-solid font-medium text-fg" : "border-transparent text-muted hover:text-fg"}`}
+      className={`-mb-px flex-1 whitespace-nowrap border-b-2 px-2 py-2.5 text-xs sm:px-3 sm:text-sm ${active ? "border-accent-solid font-medium text-fg" : "border-transparent text-muted hover:text-fg"}`}
     >
       {children}
     </button>

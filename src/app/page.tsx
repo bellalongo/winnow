@@ -34,7 +34,7 @@ const TAB_COUNT: Partial<Record<View, string>> = {
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-6 px-5 py-10">
+    <main className="mx-auto w-full max-w-4xl space-y-6 px-3 py-8 sm:px-5 sm:py-10">
       <Suspense fallback={<div className="h-5" />}>
         <UserBar searchParams={searchParams} />
       </Suspense>
@@ -90,7 +90,7 @@ async function UserBar({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
     needsTutorial(user.id),
   ]);
   return (
-    <div className="-mt-4 flex items-center justify-end gap-3 font-mono text-[11px] text-muted">
+    <div className="-mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 whitespace-nowrap font-mono text-[11px] text-muted sm:justify-end">
       <AppearanceSync settings={settings} />
       {(firstVisit || replay) && <Tutorial replay={replay} />}
       {/* Add and find papers · what you've collected · your account */}
@@ -100,7 +100,7 @@ async function UserBar({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       <Link href="/terms" className="hover:text-fg hover:underline">
         Search terms
       </Link>
-      <span className="text-faint">|</span>
+      <span className="hidden text-faint sm:inline">|</span>
       <Link href="/papers" className="hover:text-fg hover:underline">
         My papers
       </Link>
@@ -110,12 +110,12 @@ async function UserBar({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       <Link href="/authors" className="hover:text-fg hover:underline" title="Your saved authors">
         ★ Saved <span className="font-bold text-accent">{saved}</span>
       </Link>
-      <span className="text-faint">|</span>
+      <span className="hidden text-faint sm:inline">|</span>
       <Link href="/settings" className="hover:text-fg hover:underline">
         Settings
       </Link>
       <form action={signOut}>
-        <button className="hover:text-fg hover:underline">Sign out</button>
+        <button className="font-mono text-[11px] hover:text-fg hover:underline">Sign out</button>
       </form>
     </div>
   );

@@ -344,8 +344,8 @@ export default function PdfViewer(props: Props) {
 
   return (
     <div className="relative flex h-full flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface/90 px-4 py-2 text-xs backdrop-blur">
-        <span className="flex items-center gap-1 text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface/90 px-3 py-2 text-xs backdrop-blur sm:px-4">
+        <span className="flex items-center gap-1 whitespace-nowrap text-muted">
           {numPages ? (
             <label className="flex items-center gap-1" title="Type a page number and press Enter to jump to it">
               Page
@@ -371,15 +371,14 @@ export default function PdfViewer(props: Props) {
             </label>
           ) : (
             "Loading…"
-          )}{" "}
-          ·{" "}
+          )}
           {placingSticky ? (
-            <span className="font-medium text-accent">Click anywhere on a page to place the note (Esc to cancel)</span>
+            <span className="whitespace-normal font-medium text-accent">· Click a page to place the note (Esc to cancel)</span>
           ) : (
-            "select text to highlight or comment"
+            <span className="hidden sm:inline">· select text to highlight or comment</span>
           )}
         </span>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 whitespace-nowrap">
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => setPlacingSticky((p) => !p)}
@@ -444,7 +443,7 @@ export default function PdfViewer(props: Props) {
         onKeyDown={(e) => e.key === "Escape" && setHitMenu(null)}
         onClick={handleClick}
         // Extra right padding: the margin where comment markers sit.
-        className={`relative flex-1 overflow-auto bg-panel py-6 pl-6 pr-12 ${placingSticky ? "[&_[data-page]]:cursor-crosshair" : ""}`}
+        className={`relative flex-1 overflow-auto bg-panel py-3 pl-2 pr-8 sm:py-6 sm:pl-6 sm:pr-12 ${placingSticky ? "[&_[data-page]]:cursor-crosshair" : ""}`}
       >
         <Document
           file={url}
