@@ -3,6 +3,7 @@ import Link from "next/link";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getLocalDigests } from "@/lib/digests";
+import { getCachedInsights } from "@/lib/insights";
 import { getInterests } from "@/lib/feed";
 import { plainText } from "@/lib/local-digest";
 import { hl } from "@/lib/palettes";
@@ -16,6 +17,7 @@ import { MathText } from "../math-text";
 import { BADGE_TONES, type BadgeTone } from "../status";
 import { AddPaper } from "./add-paper";
 import { ExpandableNote } from "../expandable-note";
+import { PaperInsights } from "../paper-insights";
 
 export const metadata = { title: "My papers · Winnow" };
 
@@ -113,7 +115,7 @@ async function MyPapers({ searchParams }: PageProps<"/papers">) {
       .where(inArray(schema.paperAuthors.paperId, ids))
       .orderBy(asc(schema.paperAuthors.position)),
   ]);
-  const digests = await getLocalDigests(rows);
+  const [digests, insights] = await Promise.all([getLocalDigests(rows), getCachedInsights(ids)]);
   const authorsByPaper = new Map<string, typeof authorRows>();
   for (const a of authorRows) authorsByPaper.set(a.paperId, [...(authorsByPaper.get(a.paperId) ?? []), a]);
 
@@ -368,6 +370,15 @@ async function MyPapers({ searchParams }: PageProps<"/papers">) {
                     ))}
                   </div>
                 )}
+
+                {/* First, most-cited, and last figure; loaded as the paper scrolls into view. */}
+                <PaperInsights
+                  paperId={p.id}
+                  initial={insights.get(p.id) ?? null}
+                  local={digests.get(p.id)!}
+                  auto
+                  figuresOnly
+                />
 
                 {e.note && (
                   // Opened in full when you're searching or chose "Expand all"; the key resets it then.

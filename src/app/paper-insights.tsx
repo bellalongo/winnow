@@ -17,9 +17,11 @@ type Props = {
   local: LocalDigest;
   /** Load figures automatically when scrolled into view; otherwise show a button. */
   auto: boolean;
+  /** Only the figure strip (no key terms, methods, or summary). */
+  figuresOnly?: boolean;
 };
 
-export function PaperInsights({ paperId, initial, local, auto }: Props) {
+export function PaperInsights({ paperId, initial, local, auto, figuresOnly = false }: Props) {
   const [data, setData] = useState<Insights | null>(initial);
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -60,7 +62,9 @@ export function PaperInsights({ paperId, initial, local, auto }: Props) {
   // The AI digest, when there is one, replaces the free one.
   const ai = data?.summary ? data : null;
   // Otherwise key terms/methods from the full text (once downloaded), else from the abstract.
-  const free = data?.textKeywords?.length ? { keywords: data.textKeywords, methods: data.textMethods ?? local.methods } : local;
+  const free = data?.textKeywords?.length
+    ? { keywords: data.textKeywords, methods: data.textMethods ?? local.methods }
+    : local;
   const keywords = ai?.keywords?.length ? ai.keywords : free.keywords;
   const methods = ai?.methods ?? free.methods;
   const software = ai?.methods?.software?.length ? ai.methods.software : (free.methods.software ?? []);
@@ -69,33 +73,42 @@ export function PaperInsights({ paperId, initial, local, auto }: Props) {
   return (
     <div ref={ref} className="space-y-3">
       {/* Methods and most relevant words, above the figures */}
-      <div className="space-y-1.5">
-        {keywords.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1">
-            <span className="mr-1 font-mono text-[11px] font-bold text-accent">Key terms:</span>
-            {keywords.map((k) => (
-              <Link
-                key={k}
-                href={termHref(k)}
-                title={`Papers in your library about “${k}”`}
-                className="rounded-md bg-chip px-2.5 py-0.5 text-xs text-fg-2 ring-1 ring-line hover:bg-accent-soft hover:text-accent hover:ring-accent-solid/40"
-              >
-                {k}
-              </Link>
-            ))}
-          </div>
-        )}
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
-          <MethodRow label="Methods" kind="method" items={methods.approach} emptyText="Not detected" />
-          <MethodRow label="ML" kind="ml" items={methods.machineLearning} emptyText="None" />
-          <MethodRow label="Data" kind="data" items={methods.data} emptyText={ai ? "Theoretical / none named" : "No named survey or telescope"} />
-          <MethodRow label="Software" kind="software" items={software} emptyText="None named" />
-        </dl>
-      </div>
+      {!figuresOnly && (
+        <div className="space-y-1.5">
+          {keywords.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="mr-1 font-mono text-[11px] font-bold text-accent">Key terms:</span>
+              {keywords.map((k) => (
+                <Link
+                  key={k}
+                  href={termHref(k)}
+                  title={`Papers in your library about “${k}”`}
+                  className="rounded-md bg-chip px-2.5 py-0.5 text-xs text-fg-2 ring-1 ring-line hover:bg-accent-soft hover:text-accent hover:ring-accent-solid/40"
+                >
+                  {k}
+                </Link>
+              ))}
+            </div>
+          )}
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
+            <MethodRow label="Methods" kind="method" items={methods.approach} emptyText="Not detected" />
+            <MethodRow label="ML" kind="ml" items={methods.machineLearning} emptyText="None" />
+            <MethodRow
+              label="Data"
+              kind="data"
+              items={methods.data}
+              emptyText={ai ? "Theoretical / none named" : "No named survey or telescope"}
+            />
+            <MethodRow label="Software" kind="software" items={software} emptyText="None named" />
+          </dl>
+        </div>
+      )}
 
       {/* Figures: first, most referenced, last */}
       {picks.length > 0 ? (
-        <div className={`grid gap-2 ${picks.length === 1 ? "grid-cols-1" : picks.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
+        <div
+          className={`grid gap-2 ${picks.length === 1 ? "grid-cols-1" : picks.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}
+        >
           {picks.map(({ role, figure }) => (
             <FigureThumb key={figure.id} role={role} figure={figure} />
           ))}
@@ -118,7 +131,7 @@ export function PaperInsights({ paperId, initial, local, auto }: Props) {
       ) : null}
 
       {/* Summary: AI if available, otherwise the abstract's key sentences */}
-      {ai?.summary ? (
+      {figuresOnly ? null : ai?.summary ? (
         <p className="text-sm leading-relaxed text-fg-2">
           <span className="mr-1.5 font-mono text-[11px] font-bold text-accent">Summary:</span>
           {ai.summary.join(" ")}
@@ -128,10 +141,7 @@ export function PaperInsights({ paperId, initial, local, auto }: Props) {
           <p className="text-sm leading-relaxed text-fg-2">
             <span className="mr-1.5 font-mono text-[11px] font-bold text-accent">Key points:</span>
             {local.keySentences.join(" ")}
-            <span
-              className="ml-1 text-[11px] text-muted"
-              title="Picked from the paper itself, no AI"
-            >
+            <span className="ml-1 text-[11px] text-muted" title="Picked from the paper itself, no AI">
               (from the abstract)
             </span>
           </p>
@@ -141,7 +151,17 @@ export function PaperInsights({ paperId, initial, local, auto }: Props) {
   );
 }
 
-function MethodRow({ label, kind, items, emptyText }: { label: string; kind: TermKind; items: string[]; emptyText: string }) {
+function MethodRow({
+  label,
+  kind,
+  items,
+  emptyText,
+}: {
+  label: string;
+  kind: TermKind;
+  items: string[];
+  emptyText: string;
+}) {
   return (
     <>
       <dt className="font-mono text-[11px] leading-5 text-muted">{label}</dt>
@@ -150,7 +170,11 @@ function MethodRow({ label, kind, items, emptyText }: { label: string; kind: Ter
           items.map((item, i) => (
             <span key={item}>
               {i > 0 && <span className="text-faint"> · </span>}
-              <Link href={termHref(item, kind)} className="hover:text-accent hover:underline" title={`Papers in your library using ${item}`}>
+              <Link
+                href={termHref(item, kind)}
+                className="hover:text-accent hover:underline"
+                title={`Papers in your library using ${item}`}
+              >
                 {item}
               </Link>
             </span>
@@ -253,20 +277,33 @@ function FigureThumb({ role, figure }: PickedFigure) {
                   </button>
                 </span>
               </div>
-              <a href={figure.imageUrl} onClick={view} title="Click to zoom" className="block min-h-0 shrink cursor-zoom-in bg-white">
+              <a
+                href={figure.imageUrl}
+                onClick={view}
+                title="Click to zoom"
+                className="block min-h-0 shrink cursor-zoom-in bg-white"
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element -- arXiv-hosted figures */}
                 <img src={figure.imageUrl} alt="" className="mx-auto max-h-[58vh] w-full object-contain p-4" />
               </a>
               {figure.caption && (
                 <div className="min-h-0 shrink-0 basis-auto overflow-y-auto overscroll-contain border-t-[1.5px] border-[var(--ink)] px-4 py-3 text-xs leading-relaxed text-fg-2 [max-height:max(6rem,calc(100vh-58vh-7rem))]">
-                  <span className="font-bold text-accent">{figure.label}.</span> <MathText text={tidyCaption(figure.caption)} />
+                  <span className="font-bold text-accent">{figure.label}.</span>{" "}
+                  <MathText text={tidyCaption(figure.caption)} />
                 </div>
               )}
             </div>
           </div>,
           document.body,
         )}
-      {viewing && <FigureViewer figure={figure} role={role} caption={tidyCaption(figure.caption)} onClose={() => setViewing(false)} />}
+      {viewing && (
+        <FigureViewer
+          figure={figure}
+          role={role}
+          caption={tidyCaption(figure.caption)}
+          onClose={() => setViewing(false)}
+        />
+      )}
     </>
   );
 }
