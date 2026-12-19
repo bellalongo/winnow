@@ -232,6 +232,7 @@ export function Tutorial({ replay = false }: { replay?: boolean }) {
         role="dialog"
         aria-modal
         aria-label="Welcome tour"
+        data-tour
         className="figure-pop bubble w-full max-w-lg overflow-hidden rounded-2xl border bg-surface"
       >
         <div className="flex items-center justify-between border-b-[1.5px] border-[var(--ink)] bg-accent-solid px-4 py-1.5 font-mono text-[11px] text-on-accent">

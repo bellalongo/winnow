@@ -37,7 +37,10 @@ export function BusyCursor() {
       // A page change is done once the address changes (Next updates it when the new page is shown).
       if (navigatingFrom !== null && location.href !== navigatingFrom) endNavigation();
       // Pages you've left can stay in the document, hidden, so only count what's on screen.
-      const now = navigatingFrom !== null || [...document.querySelectorAll(BUSY)].some((e) => e.checkVisibility());
+      // The welcome tour covers the page (and loads behind it), so keep the normal cursor while it's open.
+      const tourOpen = [...document.querySelectorAll("[data-tour]")].some((e) => e.checkVisibility());
+      const now =
+        !tourOpen && (navigatingFrom !== null || [...document.querySelectorAll(BUSY)].some((e) => e.checkVisibility()));
       if (!now) {
         busySince = null;
         clearTimeout(delayTimer);
