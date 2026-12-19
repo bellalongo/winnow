@@ -158,7 +158,10 @@ const STEPS: Step[] = [
         <b>My papers</b>: your notes, highlights (click to expand), figures, and status filters.
       </>,
       <>
-        <b>Glossary</b>: your key terms. <b>★ Saved</b>: authors you follow.
+        <b>Glossary</b>: your key terms.
+      </>,
+      <>
+        <b>★ Saved</b>: authors you follow.
       </>,
     ],
     demo: (
