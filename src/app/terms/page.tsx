@@ -11,10 +11,10 @@ import { AppearanceSync } from "../appearance";
 import { Highlight } from "../highlight";
 import { MathText } from "../math-text";
 import { BADGE_TONES, type BadgeTone } from "../status";
+import { ShowMore } from "../show-more";
 
 export const metadata = { title: "Papers by term · Winnow" };
 
-const SHOW = 60;
 /** Time filters, counted back from the newest paper you've fetched. */
 const RANGES = [
   { key: "1", label: "Last day", days: 1 },
@@ -41,7 +41,6 @@ async function Results({ searchParams }: PageProps<"/terms">) {
   const params = await searchParams;
   const q = String(params.q ?? "").trim();
   const kind: TermKind = TERM_KINDS.includes(params.kind as TermKind) ? (params.kind as TermKind) : "term";
-  const all = params.show === "all";
   const user = await requireUser();
   const rangeKey: RangeKey = RANGES.some((r) => r.key === params.since) ? (params.since as RangeKey) : DEFAULT_RANGE;
   const [settings, { hits: allHits, newest }, { keywords }, suggested] = await Promise.all([
@@ -60,11 +59,8 @@ async function Results({ searchParams }: PageProps<"/terms">) {
   const hits = inRange(range.days);
   const related = relatedTerms(hits, q);
   const isKeyword = keywords.some((k) => k.toLowerCase() === q.toLowerCase());
-  const linkTo = (extra: Record<string, string>) =>
-    `/terms?${new URLSearchParams({ q, ...(kind !== "term" && { kind }), ...(rangeKey !== DEFAULT_RANGE && { since: rangeKey }), ...extra })}`;
   const sinceText = (days: number) =>
     cutoff(days)?.toLocaleDateString(undefined, { month: "short", day: "numeric" }) ?? "";
-  const shown = all ? hits : hits.slice(0, SHOW);
   // Papers you've saved (read, starred, queued, or annotated) that are older than the range.
   const rangeStart = cutoff(range.days);
   const olderSaved = rangeStart
@@ -179,21 +175,8 @@ async function Results({ searchParams }: PageProps<"/terms">) {
             : `No papers in your library mention “${q}” yet. Fetch a wider date range to search more papers.`}
         </p>
       ) : (
-        <ol className="space-y-3">
-          {shown.map((h) => (
-            <HitCard key={h.id} h={h} q={q} kind={kind} />
-          ))}
-          {shown.length < hits.length && (
-            <li>
-              <Link
-                href={linkTo({ show: "all" })}
-                className="block rounded-3xl border border-dashed border-line p-4 text-center text-sm text-muted hover:text-fg"
-              >
-                Show all {hits.length} papers
-              </Link>
-            </li>
-          )}
-        </ol>
+        // Five at a time, so "From your papers" below stays close.
+        <ShowMore key={`${q}-${kind}-${rangeKey}`} items={hits.map((h) => <HitCard key={h.id} h={h} q={q} kind={kind} />)} />
       )}
 
       {q && olderSaved.length > 0 && (
@@ -204,11 +187,10 @@ async function Results({ searchParams }: PageProps<"/terms">) {
               {olderSaved.length} older than {sinceText(range.days)}
             </span>
           </h2>
-          <ol className="space-y-3">
-            {olderSaved.map((h) => (
-              <HitCard key={h.id} h={h} q={q} kind={kind} />
-            ))}
-          </ol>
+          <ShowMore
+            key={`${q}-${kind}-${rangeKey}-saved`}
+            items={olderSaved.map((h) => <HitCard key={h.id} h={h} q={q} kind={kind} />)}
+          />
         </section>
       )}
     </div>
