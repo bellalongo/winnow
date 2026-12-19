@@ -87,7 +87,7 @@ export function PaperCard({
               <span className="group-open:hidden">Show abstract ▾</span>
               <span className="hidden group-open:inline">Hide abstract ▴</span>
             </summary>
-            <p className="mt-2 leading-relaxed text-fg-2">
+            <p className="mt-2 break-words leading-relaxed text-fg-2">
               <MathText text={paper.abstract} renderText={(s) => <Highlight text={s} keywords={keywords} />} />
             </p>
             {hidden.length > 0 && (

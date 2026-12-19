@@ -104,7 +104,7 @@ async function SavedAuthors() {
                         </span>
                       </p>
                     )}
-                    {a.note?.trim() && <p className="line-clamp-2 text-xs italic text-muted">“{a.note.trim()}”</p>}
+                    {a.note?.trim() && <p className="whitespace-pre-wrap break-words text-xs italic text-muted">“{a.note.trim()}”</p>}
                   </div>
                   <ToggleButton
                     on

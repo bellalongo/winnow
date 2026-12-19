@@ -460,6 +460,8 @@ body {
   color: var(--fg);
   font-family: var(--font-space-mono), ui-monospace, monospace;
   font-size: 13.5px;
+  /* Long unbroken strings (URLs, formulae, IDs) wrap instead of running off the page. */
+  overflow-wrap: break-word;
 }
 
 /* Hard "ink" used for retro borders and offset shadows: dark ink in light mode, near-black in dark mode. */

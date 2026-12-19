@@ -188,7 +188,7 @@ export function Reader({
       <aside className="flex min-h-0 flex-col border-l border-line bg-surface">
         <nav className="flex border-b border-line text-sm">
           <TabButton active={tab === "notes"} onClick={() => setTab("notes")}>
-            Notes &amp; highlights <span className="text-faint">{annotations.length}</span>
+            Annotations <span className="text-faint">{annotations.length}</span>
           </TabButton>
           <TabButton active={tab === "terms"} onClick={() => setTab("terms")}>
             Key terms <span className="text-faint">{terms.length}</span>
@@ -401,7 +401,7 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
   return (
     <button
       onClick={onClick}
-      className={`-mb-px flex-1 whitespace-nowrap border-b-2 px-2 py-2.5 text-xs sm:px-3 sm:text-sm ${active ? "border-accent-solid font-medium text-fg" : "border-transparent text-muted hover:text-fg"}`}
+      className={`-mb-px flex-1 whitespace-nowrap border-b-2 px-2 py-2.5 text-xs sm:text-[13px] ${active ? "border-accent-solid font-medium text-fg" : "border-transparent text-muted hover:text-fg"}`}
     >
       {children}
     </button>
@@ -436,7 +436,7 @@ function AuthorsPanel({ authors }: { authors: AuthorConnection[] }) {
               <ul className="mt-2 space-y-1.5">
                 {a.papers.map((p) => (
                   <li key={p.id}>
-                    <Link href={`/papers/${encodeURIComponent(p.id)}`} className="line-clamp-2 leading-snug hover:underline">
+                    <Link href={`/papers/${encodeURIComponent(p.id)}`} className="block break-words leading-snug hover:underline">
                       <MathText text={p.title} />
                     </Link>
                     <div className="mt-0.5 flex flex-wrap gap-1 text-[11px]">
@@ -550,7 +550,7 @@ function AnnotationItem({
             </>
           )}
         </span>
-        {!isSticky && <span className="line-clamp-4 italic text-fg-2">“{a.quote}”</span>}
+        {!isSticky && <span className="block break-words italic text-fg-2">“{a.quote}”</span>}
       </button>
 
       {editing ? (

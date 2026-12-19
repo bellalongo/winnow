@@ -42,7 +42,10 @@ async function PaperReader({ params, searchParams }: PageProps<"/papers/[id]">) 
       })
       .from(schema.paperAuthors)
       .innerJoin(schema.authors, eq(schema.authors.id, schema.paperAuthors.authorId))
-      .leftJoin(schema.userAuthors, and(eq(schema.userAuthors.authorId, schema.authors.id), eq(schema.userAuthors.userId, user.id)))
+      .leftJoin(
+        schema.userAuthors,
+        and(eq(schema.userAuthors.authorId, schema.authors.id), eq(schema.userAuthors.userId, user.id)),
+      )
       .where(eq(schema.paperAuthors.paperId, id))
       .orderBy(asc(schema.paperAuthors.position)),
     db.select().from(schema.annotations).where(mine),
@@ -81,10 +84,10 @@ async function PaperReader({ params, searchParams }: PageProps<"/papers/[id]">) 
       <header className="flex flex-wrap items-start gap-x-4 gap-y-2 border-b border-line bg-surface px-3 py-3 sm:flex-nowrap sm:px-5">
         <BackLink className="mt-0.5 whitespace-nowrap text-sm text-muted hover:text-fg">← Feed</BackLink>
         <div className="order-last w-full min-w-0 sm:order-none sm:w-auto sm:flex-1">
-          <h1 className="truncate font-sans text-base font-bold" title={plainTitle(paper.title)}>
+          <h1 className="break-words font-sans text-base font-bold leading-snug" title={plainTitle(paper.title)}>
             <MathText text={paper.title} />
           </h1>
-          <p className="truncate text-xs text-muted">
+          <p className="break-words text-xs leading-relaxed text-muted">
             {shownAuthors.map((a, i) => (
               <span key={a.id}>
                 {i > 0 && ", "}
@@ -101,52 +104,57 @@ async function PaperReader({ params, searchParams }: PageProps<"/papers/[id]">) 
             {hiddenCount > 0 && ` +${hiddenCount} more`} · {paper.id} · {paper.primaryCategory}
           </p>
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap text-xs sm:ml-0">
-          <a href={paper.absUrl} target="_blank" rel="noreferrer" className="text-accent hover:underline">
-            arXiv
-          </a>
-          <ToggleButton
-            on={!!state?.starred}
-            action={toggleStar.bind(null, paper.id)}
-            className="-my-1 flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-full transition hover:scale-110 hover:bg-chip"
-            onClass="text-amber-500"
-            offClass="text-faint hover:text-amber-400"
-            onLabel="Unstar"
-            offLabel="Star"
-            onTitle="Unstar"
-            offTitle="Star"
-            onContent={<StarIcon className="h-5 w-5" filled />}
-            offContent={<StarIcon className="h-5 w-5" />}
-          />
-          <ToggleButton
-            on={!!queued}
-            action={toggleQueue.bind(null, paper.id)}
-            className="rounded-md px-3 py-1 font-medium"
-            onClass={STATUS.queuedOn}
-            offClass={STATUS.queuedOff}
-            onContent="✓ To read"
-            offContent="+ To read"
-          />
-          <ToggleButton
-            on={inProgress}
-            action={toggleInProgress.bind(null, paper.id)}
-            className="rounded-md px-2.5 py-1 font-medium"
-            onClass={STATUS.progressOn}
-            offClass={STATUS.progressOff}
-            onTitle="You're reading this. Click to take it off In progress"
-            offTitle="Mark as In progress (you've started reading it)"
-            onContent="◐ In progress"
-            offContent="In progress"
-          />
-          <ToggleButton
-            on={isRead}
-            action={setPaperStatus.bind(null, paper.id, isRead ? "new" : "read")}
-            className="rounded-md px-3 py-1 font-medium"
-            onClass={STATUS.readOn}
-            offClass={STATUS.off}
-            onContent="✓ Read"
-            offContent="Mark read"
-          />
+        {/* arXiv and the star in the corner; your reading status underneath. */}
+        <div className="ml-auto flex shrink-0 flex-col items-end gap-1.5 whitespace-nowrap text-xs sm:ml-0">
+          <div className="flex items-center gap-2">
+            <a href={paper.absUrl} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+              arXiv
+            </a>
+            <ToggleButton
+              on={!!state?.starred}
+              action={toggleStar.bind(null, paper.id)}
+              className="-my-1 flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-full transition hover:scale-110 hover:bg-chip"
+              onClass="text-amber-500"
+              offClass="text-faint hover:text-amber-400"
+              onLabel="Unstar"
+              offLabel="Star"
+              onTitle="Unstar"
+              offTitle="Star"
+              onContent={<StarIcon className="h-5 w-5" filled />}
+              offContent={<StarIcon className="h-5 w-5" />}
+            />
+          </div>
+          <div className="flex items-center gap-1.5">
+            <ToggleButton
+              on={!!queued}
+              action={toggleQueue.bind(null, paper.id)}
+              className="rounded-md px-2.5 py-1 font-medium"
+              onClass={STATUS.queuedOn}
+              offClass={STATUS.queuedOff}
+              onContent="✓ To read"
+              offContent="+ To read"
+            />
+            <ToggleButton
+              on={inProgress}
+              action={toggleInProgress.bind(null, paper.id)}
+              className="rounded-md px-2.5 py-1 font-medium"
+              onClass={STATUS.progressOn}
+              offClass={STATUS.progressOff}
+              onTitle="You're reading this. Click to take it off In progress"
+              offTitle="Mark as In progress (you've started reading it)"
+              onContent="◐ In progress"
+              offContent="In progress"
+            />
+            <ToggleButton
+              on={isRead}
+              action={setPaperStatus.bind(null, paper.id, isRead ? "new" : "read")}
+              className="rounded-md px-2.5 py-1 font-medium"
+              onClass={STATUS.readOn}
+              offClass={STATUS.off}
+              onContent="✓ Read"
+              offContent="Mark read"
+            />
+          </div>
         </div>
       </header>
 
@@ -191,7 +199,15 @@ async function authorConnections(
     .from(paperAuthors)
     .innerJoin(papers, eq(papers.id, paperAuthors.paperId))
     .leftJoin(userPapers, and(eq(userPapers.paperId, papers.id), eq(userPapers.userId, userId)))
-    .where(and(inArray(paperAuthors.authorId, authorRows.map((a) => a.id)), ne(papers.id, paperId)));
+    .where(
+      and(
+        inArray(
+          paperAuthors.authorId,
+          authorRows.map((a) => a.id),
+        ),
+        ne(papers.id, paperId),
+      ),
+    );
 
   const byAuthor = new Map<number, AuthorConnection["papers"]>();
   for (const r of rows) {
