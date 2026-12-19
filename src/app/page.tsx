@@ -35,11 +35,8 @@ const VIEW_HINTS: Record<View, string> = {
   all: "Every fetched paper in your subfields",
 };
 const TOP_N = 5;
-/** How many cards of "More matches" and of the rest are sent with the page. */
-const MORE_FIRST = 5;
-const REST_FIRST = 10;
-/** The All tab is long, so it goes 5 at a time like More matches. */
-const ALL_FIRST = 5;
+/** Every list beyond the Top 5 shows this many cards at first, and "Show more" adds this many. */
+const PAGE_SIZE = 5;
 /** To read is orange and Read is green everywhere, so the tab counts match the buttons. */
 const TAB_COUNT: Partial<Record<View, string>> = {
   queue: "font-bold text-orange-600 dark:text-orange-300",
@@ -234,9 +231,8 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/">["searchPara
   const moreMatches = matches.slice(TOP_N);
   const rest = isInbox ? papers.filter((p) => p.score === 0) : papers;
   // Only the first few of each list are sent with the page; "Show more" fetches the rest.
-  const visibleMore = moreMatches.slice(0, MORE_FIRST);
-  const restStep = view === "all" ? ALL_FIRST : REST_FIRST;
-  const visibleRest = rest.slice(0, restStep);
+  const visibleMore = moreMatches.slice(0, PAGE_SIZE);
+  const visibleRest = rest.slice(0, PAGE_SIZE);
   const onScreen = [...top, ...visibleMore, ...visibleRest];
   // Already-generated figures/digests render immediately; the rest load as you scroll.
   const [insights, digests] = await Promise.all([getCachedInsights(onScreen.map((p) => p.id)), getLocalDigests(onScreen)]);
@@ -280,7 +276,7 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/">["searchPara
             section="matches"
             shown={visibleMore.length}
             total={moreMatches.length}
-            step={MORE_FIRST}
+            step={PAGE_SIZE}
           />
         </Section>
       )}
@@ -297,7 +293,7 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/">["searchPara
             section="rest"
             shown={visibleRest.length}
             total={rest.length}
-            step={restStep}
+            step={PAGE_SIZE}
           />
         </Section>
       )}
