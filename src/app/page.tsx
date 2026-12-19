@@ -36,8 +36,10 @@ const VIEW_HINTS: Record<View, string> = {
 };
 const TOP_N = 5;
 /** How many cards of "More matches" and of the rest are sent with the page. */
-const MORE_FIRST = 8;
+const MORE_FIRST = 5;
 const REST_FIRST = 10;
+/** The All tab is long, so it goes 5 at a time like More matches. */
+const ALL_FIRST = 5;
 /** To read is orange and Read is green everywhere, so the tab counts match the buttons. */
 const TAB_COUNT: Partial<Record<View, string>> = {
   queue: "font-bold text-orange-600 dark:text-orange-300",
@@ -233,7 +235,8 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/">["searchPara
   const rest = isInbox ? papers.filter((p) => p.score === 0) : papers;
   // Only the first few of each list are sent with the page; "Show more" fetches the rest.
   const visibleMore = moreMatches.slice(0, MORE_FIRST);
-  const visibleRest = rest.slice(0, REST_FIRST);
+  const restStep = view === "all" ? ALL_FIRST : REST_FIRST;
+  const visibleRest = rest.slice(0, restStep);
   const onScreen = [...top, ...visibleMore, ...visibleRest];
   // Already-generated figures/digests render immediately; the rest load as you scroll.
   const [insights, digests] = await Promise.all([getCachedInsights(onScreen.map((p) => p.id)), getLocalDigests(onScreen)]);
@@ -277,6 +280,7 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/">["searchPara
             section="matches"
             shown={visibleMore.length}
             total={moreMatches.length}
+            step={MORE_FIRST}
           />
         </Section>
       )}
@@ -293,6 +297,7 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/">["searchPara
             section="rest"
             shown={visibleRest.length}
             total={rest.length}
+            step={restStep}
           />
         </Section>
       )}
