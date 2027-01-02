@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { rememberFeed } from "./back-link";
 
 /** Where "Show more" keeps how many extra cards a section had loaded (for this tab). */
 export const moreKey = (view: string, range: string, section: string) => `winnow:more:${view}:${range}:${section}`;
@@ -15,6 +16,7 @@ type Spot = { id: string | null; offset: number; y: number };
  */
 export function FeedScroll({ view, range }: { view: string; range: string }) {
   useEffect(() => {
+    rememberFeed();
     const key = `winnow:spot:${view}:${range}`;
     let restoring = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
