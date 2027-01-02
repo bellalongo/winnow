@@ -72,8 +72,8 @@ const STEPS: Step[] = [
     intro: <>Pull in the latest listings.</>,
     points: [
       <>
-        Choose <b>Today</b>, <b>Last 3 days</b>, or <b>Last week</b> to switch your Inbox, and click <b>Fetch papers</b>
-        to get the newest from arXiv.
+        Choose <b>Today</b>, <b>Last 3 days</b>, or <b>Last week</b>, then click <b>Fetch papers</b>. Nothing is pulled
+        from arXiv or changed in your Inbox until you click it.
       </>,
       <>
         Your <b>Inbox</b> fills with that range, most relevant first, with a Top 5 at the top. Lists show 5 papers at a
@@ -193,10 +193,20 @@ const STEPS: Step[] = [
   },
 ];
 
+/** Added to the last card when password-reset emails are set up. */
+const RESET_POINT = (
+  <>
+    Forgot your password? <b>Forgot password?</b> on the sign-in page emails you a reset link.
+  </>
+);
+
 const noSubscribe = () => () => {};
 
 /** The welcome tour: shown once to new accounts, or again with ?tour=1 (from Settings). */
-export function Tutorial({ replay = false }: { replay?: boolean }) {
+export function Tutorial({ replay = false, canReset = false }: { replay?: boolean; canReset?: boolean }) {
+  const steps = canReset
+    ? STEPS.map((s, n) => (n === STEPS.length - 1 ? { ...s, points: [...(s.points ?? []), RESET_POINT] } : s))
+    : STEPS;
   const [open, setOpen] = useState(true);
   const [i, setI] = useState(0);
   const router = useRouter();
@@ -206,8 +216,8 @@ export function Tutorial({ replay = false }: { replay?: boolean }) {
     () => true,
     () => false,
   );
-  const step = STEPS[i];
-  const last = i === STEPS.length - 1;
+  const step = steps[i];
+  const last = i === steps.length - 1;
 
   const close = () => {
     setOpen(false);
@@ -219,7 +229,7 @@ export function Tutorial({ replay = false }: { replay?: boolean }) {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
-      else if (e.key === "ArrowRight") setI((n) => Math.min(n + 1, STEPS.length - 1));
+      else if (e.key === "ArrowRight") setI((n) => Math.min(n + 1, steps.length - 1));
       else if (e.key === "ArrowLeft") setI((n) => Math.max(n - 1, 0));
     };
     window.addEventListener("keydown", onKey);
@@ -238,7 +248,7 @@ export function Tutorial({ replay = false }: { replay?: boolean }) {
       >
         <div className="flex items-center justify-between border-b-[1.5px] border-[var(--ink)] bg-accent-solid px-4 py-1.5 font-mono text-[11px] text-on-accent">
           <span>
-            ✦ tour · {i + 1}/{STEPS.length}
+            ✦ tour · {i + 1}/{steps.length}
           </span>
           <button onClick={close} className="rounded px-1.5 hover:bg-black/10" aria-label="Skip the tour">
             skip ×
@@ -265,7 +275,7 @@ export function Tutorial({ replay = false }: { replay?: boolean }) {
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-line px-6 py-3">
           <div className="flex gap-1.5" aria-hidden>
-            {STEPS.map((_, n) => (
+            {steps.map((_, n) => (
               <button
                 key={n}
                 onClick={() => setI(n)}

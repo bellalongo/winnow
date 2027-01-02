@@ -18,6 +18,7 @@ import { PaperCard } from "./paper-card";
 import { LoadMore } from "./load-more";
 import { Tutorial } from "./tutorial";
 import { LoadingText } from "./dots";
+import { emailEnabled } from "@/lib/email";
 
 const VIEW_LABELS: Record<View, string> = {
   new: "Inbox",
@@ -84,7 +85,13 @@ export default function Home({ searchParams }: PageProps<"/">) {
         <Interests />
       </Suspense>
 
-      <Suspense fallback={<p className="text-sm text-muted"><LoadingText>Loading papers</LoadingText></p>}>
+      <Suspense
+        fallback={
+          <p className="text-sm text-muted">
+            <LoadingText>Loading papers</LoadingText>
+          </p>
+        }
+      >
         <Feed searchParams={searchParams} />
       </Suspense>
     </main>
@@ -98,7 +105,7 @@ async function UserBar({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   return (
     <div className="-mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 whitespace-nowrap font-mono text-[11px] text-muted sm:justify-end">
       <AppearanceSync settings={settings} />
-      {(firstVisit || replay) && <Tutorial replay={replay} />}
+      {(firstVisit || replay) && <Tutorial replay={replay} canReset={emailEnabled()} />}
       {/* Add and find papers · what you've collected · your account */}
       <Link href="/papers#add" className="hover:text-fg hover:underline" title="Add a paper by arXiv link or ID">
         + Add paper
@@ -139,13 +146,12 @@ async function Interests() {
   const scope =
     selected.size === 0
       ? "all of astro-ph"
-      : ASTRO_CATEGORIES.filter((c) => selected.has(c.code)).map((c) => c.code.replace("astro-ph.", "")).join(", ");
+      : ASTRO_CATEGORIES.filter((c) => selected.has(c.code))
+          .map((c) => c.code.replace("astro-ph.", ""))
+          .join(", ");
 
   return (
-    <details
-      className="group rounded-3xl border border-line bg-panel px-5 py-4"
-      open={keywords.length === 0}
-    >
+    <details className="group rounded-3xl border border-line bg-panel px-5 py-4" open={keywords.length === 0}>
       <summary className="flex cursor-pointer list-none items-center justify-between text-sm">
         <span>
           <span className="font-medium">Your interests</span>
@@ -166,9 +172,7 @@ async function Interests() {
 
       <div className="mt-4 space-y-4 text-sm">
         <div>
-          <p className="text-sm font-bold text-muted">
-            astro-ph subfields
-          </p>
+          <p className="text-sm font-bold text-muted">astro-ph subfields</p>
           <SubfieldChips
             categories={ASTRO_CATEGORIES.map(({ code, label }) => ({ code, label }))}
             selected={[...selected]}
@@ -176,9 +180,7 @@ async function Interests() {
         </div>
 
         <div>
-          <p className="text-sm font-bold text-muted">
-            Keywords
-          </p>
+          <p className="text-sm font-bold text-muted">Keywords</p>
           <KeywordList keywords={keywords.map(({ id, value }) => ({ id, value }))} />
         </div>
       </div>
@@ -193,7 +195,10 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/">["searchPara
   const range: Range = isRange(params.range) ? params.range : "today";
   const user = await requireUser();
   const since = await inboxSince(user.id, range);
-  const [{ papers, keywords }, counts] = await Promise.all([getFeed(user.id, view, since), getViewCounts(user.id, since)]);
+  const [{ papers, keywords }, counts] = await Promise.all([
+    getFeed(user.id, view, since),
+    getViewCounts(user.id, since),
+  ]);
   const rangeText = range === "today" ? "the latest listing" : RANGES[range].label.toLowerCase();
 
   const isInbox = view === "new";
@@ -206,10 +211,20 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/">["searchPara
   const visibleRest = rest.slice(0, PAGE_SIZE);
   const onScreen = [...top, ...visibleMore, ...visibleRest];
   // Already-generated figures/digests render immediately; the rest load as you scroll.
-  const [insights, digests] = await Promise.all([getCachedInsights(onScreen.map((p) => p.id)), getLocalDigests(onScreen)]);
+  const [insights, digests] = await Promise.all([
+    getCachedInsights(onScreen.map((p) => p.id)),
+    getLocalDigests(onScreen),
+  ]);
   // Figures load automatically for matches and for lists you built; on demand for the rest of the inbox.
   const card = (p: (typeof papers)[number], opts: { rank?: number; autoFigures?: boolean } = {}) => (
-    <PaperCard key={p.id} paper={p} keywords={keywords} insights={insights.get(p.id)} local={digests.get(p.id)!} {...opts} />
+    <PaperCard
+      key={p.id}
+      paper={p}
+      keywords={keywords}
+      insights={insights.get(p.id)}
+      local={digests.get(p.id)!}
+      {...opts}
+    />
   );
 
   return (
@@ -253,9 +268,7 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/">["searchPara
       )}
 
       {rest.length > 0 && (
-        <Section
-          title={isInbox ? (matches.length ? "Everything else" : "New in astro-ph") : VIEW_LABELS[view]}
-        >
+        <Section title={isInbox ? (matches.length ? "Everything else" : "New in astro-ph") : VIEW_LABELS[view]}>
           {visibleRest.map((p) => card(p, { autoFigures: !isInbox }))}
           <LoadMore
             key={`r-${view}-${range}`}
@@ -296,21 +309,33 @@ function EmptyState({ view, total, rangeText }: { view: View; total: number; ran
           : view === "progress"
             ? "Nothing in progress. Click “In progress” on a paper you've started to keep it here."
             : view === "starred"
-          ? "No starred papers yet. Click ☆ on a paper to save it here."
-          : "Nothing here yet.";
+              ? "No starred papers yet. Click ☆ on a paper to save it here."
+              : "Nothing here yet.";
   return <p className="rounded-3xl border border-dashed border-line p-8 text-center text-sm text-muted">{message}</p>;
 }
 
 /** A few ASCII stars scattered across the banner. */
 function BannerStars() {
   const stars: [string, string, string][] = [
-    ["*", "8%", "62%"], ["·", "18%", "38%"], ["✦", "12%", "48%"], ["+", "72%", "58%"], ["·", "30%", "70%"],
-    ["✧", "76%", "44%"], ["·", "62%", "66%"], ["*", "84%", "52%"], [".", "22%", "56%"], ["⋆", "58%", "40%"],
+    ["*", "8%", "62%"],
+    ["·", "18%", "38%"],
+    ["✦", "12%", "48%"],
+    ["+", "72%", "58%"],
+    ["·", "30%", "70%"],
+    ["✧", "76%", "44%"],
+    ["·", "62%", "66%"],
+    ["*", "84%", "52%"],
+    [".", "22%", "56%"],
+    ["⋆", "58%", "40%"],
   ];
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 font-mono text-accent">
       {stars.map(([g, top, left], i) => (
-        <span key={i} className={`absolute ${i % 3 === 0 ? "cursor" : ""}`} style={{ top, left, opacity: 0.55, animationDuration: `${1.6 + i * 0.37}s` }}>
+        <span
+          key={i}
+          className={`absolute ${i % 3 === 0 ? "cursor" : ""}`}
+          style={{ top, left, opacity: 0.55, animationDuration: `${1.6 + i * 0.37}s` }}
+        >
           {g}
         </span>
       ))}

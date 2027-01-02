@@ -11,8 +11,8 @@ import { LoadingText } from "./dots";
 const OPTIONS = (Object.keys(RANGES) as Range[]).map((value) => ({ value, label: RANGES[value].label }));
 
 /**
- * Picking a day range switches the Inbox to it right away (?range= in the URL), showing papers already saved;
- * "Fetch papers" pulls that range from arXiv.
+ * Pick a day range, then "Fetch papers" pulls it from arXiv and switches the Inbox to it (?range= in the URL).
+ * Nothing happens until you click Fetch; once you do, the Inbox switches even if arXiv couldn't be reached.
  */
 export function FetchButton() {
   const router = useRouter();
@@ -50,7 +50,6 @@ export function FetchButton() {
           onChange={(r) => {
             setRange(r);
             setMessage(null);
-            if (r !== applied) startTransition(() => showInInbox(r));
           }}
           disabled={pending}
           className="w-36"
@@ -68,11 +67,12 @@ export function FetchButton() {
                       ? "Already up to date (fetched in the last few minutes)."
                       : `Fetched ${r.fetched} papers, ${r.added} new.`),
                 );
-                if (range !== applied) showInInbox(range);
-                else router.refresh();
               } catch (e) {
                 setMessage(e instanceof Error ? e.message : "Fetch failed");
               }
+              // Show the chosen range either way (papers already saved, if arXiv couldn't be reached).
+              if (range !== applied) showInInbox(range);
+              else router.refresh();
             })
           }
           className="btn-primary rounded-md px-4 py-1.5 font-bold disabled:opacity-50"
