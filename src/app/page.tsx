@@ -16,6 +16,7 @@ import { signOut } from "./login/actions";
 import { FetchButton } from "./fetch-button";
 import { PaperCard } from "./paper-card";
 import { LoadMore } from "./load-more";
+import { FeedScroll } from "./feed-scroll";
 import { Tutorial } from "./tutorial";
 import { LoadingText } from "./dots";
 import { emailEnabled } from "@/lib/email";
@@ -229,6 +230,7 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/">["searchPara
 
   return (
     <div className="space-y-6">
+      <FeedScroll view={view} range={range} />
       <nav className="flex w-fit flex-wrap gap-1 rounded-md bg-chip p-1 font-mono text-xs">
         {VIEWS.map((v) => (
           <Link

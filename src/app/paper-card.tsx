@@ -37,6 +37,7 @@ export function PaperCard({
 
   return (
     <article
+      data-paper-id={paper.id}
       className={`rounded-3xl border bg-surface p-4 sm:p-6 bubble bubble-hover transition hover:-translate-y-0.5 ${
         rank ? "border-accent-solid/40 ring-1 ring-accent-solid/15" : "border-line"
       } ${paper.status === "skipped" ? "opacity-50" : ""}`}
@@ -106,7 +107,10 @@ export function PaperCard({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
             <span className="font-mono">{paper.id}</span>
             {paper.categories.map((c) => (
-              <span key={c} className={`rounded-md px-2 py-0.5 ${c === paper.primaryCategory ? "bg-line text-fg" : "bg-chip"}`}>
+              <span
+                key={c}
+                className={`rounded-md px-2 py-0.5 ${c === paper.primaryCategory ? "bg-line text-fg" : "bg-chip"}`}
+              >
                 {c}
               </span>
             ))}
@@ -118,7 +122,10 @@ export function PaperCard({
               arXiv ↗
             </a>
             {paper.annotationCount > 0 && (
-              <Link href={href} className="rounded-md bg-accent-soft px-2 py-0.5 font-medium text-accent hover:underline">
+              <Link
+                href={href}
+                className="rounded-md bg-accent-soft px-2 py-0.5 font-medium text-accent hover:underline"
+              >
                 {paper.annotationCount} annotation{paper.annotationCount === 1 ? "" : "s"}
               </Link>
             )}
@@ -207,7 +214,10 @@ function RelevanceRow({ paper, rank }: { paper: FeedPaper; rank?: number }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-xs">
       {rank && <span className="btn-primary rounded-md px-2 py-0.5 font-semibold">#{rank}</span>}
-      <span className="flex items-center gap-1.5 rounded-md bg-chip py-0.5 pl-2 pr-2.5 ring-1 ring-line" title={breakdown}>
+      <span
+        className="flex items-center gap-1.5 rounded-md bg-chip py-0.5 pl-2 pr-2.5 ring-1 ring-line"
+        title={breakdown}
+      >
         <span className="font-semibold text-fg">Relevance {paper.relevance}</span>
         <span className="font-mono text-[11px] leading-none tracking-tighter text-accent" aria-hidden>
           {"█".repeat(Math.round(paper.relevance / 10))}
@@ -215,18 +225,20 @@ function RelevanceRow({ paper, rank }: { paper: FeedPaper; rank?: number }) {
         </span>
       </span>
       {/* Keywords are already highlighted in the title/abstract; only author reasons get a chip. */}
-      {paper.reasons.filter((r) => r.kind !== "keyword").map((r, i) => (
-        <span
-          key={i}
-          className={`rounded-md px-2 py-0.5 ${
-            r.kind === "flagged"
-              ? "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200"
-              : "bg-sky-100 text-sky-900 dark:bg-sky-500/20 dark:text-sky-200"
-          }`}
-        >
-          {reasonText(r)}
-        </span>
-      ))}
+      {paper.reasons
+        .filter((r) => r.kind !== "keyword")
+        .map((r, i) => (
+          <span
+            key={i}
+            className={`rounded-md px-2 py-0.5 ${
+              r.kind === "flagged"
+                ? "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200"
+                : "bg-sky-100 text-sky-900 dark:bg-sky-500/20 dark:text-sky-200"
+            }`}
+          >
+            {reasonText(r)}
+          </span>
+        ))}
     </div>
   );
 }
