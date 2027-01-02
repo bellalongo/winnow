@@ -13,6 +13,8 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except the login page, auth API, sync API, static assets, and the link-preview image.
-  matcher: ["/((?!login|api/auth|api/sync|_next/static|_next/image|favicon.ico|icon.svg|opengraph-image).*)"],
+  // Everything except the login page, auth API, sync API, static assets, the tab icons, and the link-preview image.
+  matcher: [
+    "/((?!login|api/auth|api/sync|_next/static|_next/image|favicon.ico|icon.svg|planet.svg|opengraph-image).*)",
+  ],
 };

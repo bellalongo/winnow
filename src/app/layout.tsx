@@ -45,6 +45,8 @@ export const metadata: Metadata = {
   title: "Winnow",
   description,
   applicationName: "Winnow",
+  // Drawn in your theme's colours (src/app/planet.svg); the page then keeps it in step as you change theme.
+  icons: { icon: [{ url: "/planet.svg", type: "image/svg+xml" }] },
   // Link previews (iMessage, Slack, Discord, social). The image comes from opengraph-image.tsx.
   openGraph: { title: "Winnow", description, siteName: "Winnow", type: "website", url: "/" },
   twitter: { card: "summary_large_image", title: "Winnow", description },

@@ -5,7 +5,8 @@ import { planetCursorMarkup, planetMarkup } from "./icons";
 
 /**
  * Recolours the browser-tab planet to match the current theme and light/dark mode (and follows changes).
- * Also sets --cursor-busy: the same planet as the mouse cursor while something is loading.
+ * Also sets --cursor-busy: the same planet as the mouse cursor while something is loading, and saves the
+ * colours in a cookie so the server's icon (/planet.svg) matches on the next page load.
  */
 export function ThemeFavicon() {
   useEffect(() => {
@@ -20,6 +21,13 @@ export function ThemeFavicon() {
       };
       if (!v("tile")) return;
       const colours = { tile: v("tile"), bands: v("bands"), planet: v("body"), ring: v("ring") };
+      // Remember them for the server's icon (/planet.svg), so the next page load starts with them. Not from
+      // the sign-in page, which always shows the default look.
+      const hex = [colours.tile, colours.bands, colours.planet, colours.ring].map((c) => c.replace(/^#/, ""));
+      if (!location.pathname.startsWith("/login") && hex.every((h) => /^[0-9a-f]{6}$/i.test(h))) {
+        const secure = location.protocol === "https:" ? "; secure" : "";
+        document.cookie = `winnow-icon=${hex.join(",")}; path=/; max-age=31536000; samesite=lax${secure}`;
+      }
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${planetMarkup(colours)}</svg>`;
       const href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
       const links = document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]');
