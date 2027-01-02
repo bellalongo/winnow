@@ -74,6 +74,7 @@ Winnow pulls each day's **astro-ph** papers from arXiv, ranks them by your keywo
 
 ### ◇ Accounts and privacy
 - Sign up with a university (.edu) email on [astrowinnow.com](https://astrowinnow.com); a show-password button on the login page
+- Forgot your password? Get a reset link by email; the link works once, for an hour
 - Every account's notes, highlights, lists and authors are private to it
 - Login attempts are limited, and pages send standard security headers
 - **No AI by default**: digests come from the papers themselves, and definitions are written by you
@@ -117,6 +118,7 @@ The database (`data/papers.db`) is created and migrated on start. Create an acco
    - `BETTER_AUTH_URL`: the site's address, e.g. `https://winnow.vercel.app`
    - `CRON_SECRET`: another random value; it protects `/api/sync`
    - `ALLOWED_SIGNUPS` (optional): who may sign up: `.edu` (any university), `@uni.edu` (one university), or single addresses, comma-separated. Leave it out to let anyone sign up.
+   - `RESEND_API_KEY` and `EMAIL_FROM` (optional): turn on "Forgot password?" emails through [Resend](https://resend.com). `EMAIL_FROM` is an address on a domain you've verified there, like `Winnow <noreply@yourdomain.com>`.
    - Leave out `WINNOW_AI` and `ANTHROPIC_API_KEY` so no AI is used.
 3. Deploy. The build applies database migrations (`vercel-build`), `vercel.json` runs the app in US East next to the database, and a daily job fetches new papers at 03:00 UTC. Every `git push` redeploys.
 
