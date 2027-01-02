@@ -23,8 +23,12 @@ function siteOrigins(): string[] {
   }
 }
 
+// Vercel's own address for the project, kept working (not redirected) for networks that block the
+// custom domain, e.g. filters that hold back newly registered domains.
+const VERCEL_ORIGIN = "https://astrowinnow.vercel.app";
+
 export const auth = betterAuth({
-  trustedOrigins: siteOrigins(),
+  trustedOrigins: process.env.VERCEL ? [...siteOrigins(), VERCEL_ORIGIN] : siteOrigins(),
   database: drizzleAdapter(db, { provider: "sqlite", schema }),
   user: {
     validateUserInfo: ({ user, source }) => {
