@@ -1,16 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { signIn, signUp } from "./actions";
 import { LoadingText } from "../dots";
+import { PasswordInput } from "./password-input";
+import { card, input } from "./styles";
 
-const input =
-  "w-full rounded-md border border-line bg-surface px-4 py-2 text-sm";
-
-/** `note`: who can create an account (e.g. ".edu emails only"), shown on the form. */
-export function LoginForm({ note }: { note: string | null }) {
+/**
+ * `note`: who can create an account (e.g. ".edu emails only"), shown on the form.
+ * `canReset`: email is set up, so offer "Forgot password?". `notice`: a message to show, e.g. after a reset.
+ */
+export function LoginForm({ note, canReset, notice }: { note: string | null; canReset: boolean; notice?: string }) {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [showPassword, setShowPassword] = useState(false);
   const [signInState, signInAction, signingIn] = useActionState(signIn, undefined);
   const [signUpState, signUpAction, signingUp] = useActionState(signUp, undefined);
   const isSignUp = mode === "signup";
@@ -18,7 +20,7 @@ export function LoginForm({ note }: { note: string | null }) {
   const pending = signingIn || signingUp;
 
   return (
-    <div className="rounded-3xl border border-line bg-surface p-7 bubble">
+    <div className={card}>
       <form action={isSignUp ? signUpAction : signInAction} className="space-y-3" key={mode}>
         {isSignUp && <input name="name" placeholder="Name" autoComplete="name" className={input} />}
         <input
@@ -29,40 +31,20 @@ export function LoginForm({ note }: { note: string | null }) {
           autoComplete="email"
           className={input}
         />
-        <div className="relative">
-          <input
-            name="password"
-            type={showPassword ? "text" : "password"}
-            required
-            minLength={8}
-            placeholder={isSignUp ? "Password (8+ characters)" : "Password"}
-            autoComplete={isSignUp ? "new-password" : "current-password"}
-            className={`${input} pr-11`}
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((v) => !v)}
-            aria-label={showPassword ? "Hide password" : "Show password"}
-            aria-pressed={showPassword}
-            title={showPassword ? "Hide password" : "Show password"}
-            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-muted hover:text-accent-text"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-[18px] w-[18px]"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.8}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden
-            >
-              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
-              <circle cx="12" cy="12" r="3" />
-              {showPassword && <path d="M4 4l16 16" />}
-            </svg>
-          </button>
-        </div>
+        <PasswordInput
+          minLength={8}
+          placeholder={isSignUp ? "Password (8+ characters)" : "Password"}
+          autoComplete={isSignUp ? "new-password" : "current-password"}
+          className={input}
+        />
+        {!isSignUp && canReset && (
+          <p className="-mt-1 text-right text-xs">
+            <Link href="/login/forgot" className="text-muted hover:text-accent-text hover:underline">
+              Forgot password?
+            </Link>
+          </p>
+        )}
+        {notice && !error && !isSignUp && <p className="text-sm text-accent">{notice}</p>}
         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
         <button
           disabled={pending}
@@ -72,9 +54,7 @@ export function LoginForm({ note }: { note: string | null }) {
         </button>
       </form>
       {note && isSignUp && (
-        <p className="mt-4 rounded-lg bg-accent-soft px-3 py-2 text-center text-xs font-medium text-accent">
-          {note}
-        </p>
+        <p className="mt-4 rounded-lg bg-accent-soft px-3 py-2 text-center text-xs font-medium text-accent">{note}</p>
       )}
       <p className="mt-4 text-center text-sm text-muted">
         {isSignUp ? "Already have an account?" : "New here?"}{" "}

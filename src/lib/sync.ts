@@ -1,9 +1,10 @@
 import "server-only";
-import { inArray, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { fetchArxivByIds, fetchArxivPapers, fetchTodaysListing, type ArxivPaper } from "./arxiv";
 import { ALL_ASTRO, isAstroCategory } from "./astro";
 import { RANGES, type Range } from "./ranges";
+import { detexName } from "./tex-names";
 
 export const normalizeName = (name: string) =>
   name
@@ -51,7 +52,7 @@ export async function syncFromArxiv({
   const result: SyncResult = { fetched: fetched.length, added, categories, range };
   if (range === "today" && fetched.length === 0) {
     result.note =
-      "arXiv hasn't announced a new listing yet. New papers go out at 20:00 US Eastern, Sunday to Thursday. Try \"Last 3 days\" to catch up.";
+      'arXiv hasn\'t announced a new listing yet. New papers go out at 20:00 US Eastern, Sunday to Thursday. Try "Last 3 days" to catch up.';
   } else {
     recent.set(key, { at: Date.now(), result });
   }
@@ -67,7 +68,10 @@ export async function savePapers(fetched: ArxivPaper[]): Promise<number> {
 
   return db.transaction(async (tx) => {
     const existing = new Set<string>();
-    for (const ids of chunks(list.map((p) => p.id), 500)) {
+    for (const ids of chunks(
+      list.map((p) => p.id),
+      500,
+    )) {
       const rows = await tx.select({ id: schema.papers.id }).from(schema.papers).where(inArray(schema.papers.id, ids));
       rows.forEach((r) => existing.add(r.id));
     }
@@ -123,7 +127,10 @@ export async function savePapers(fetched: ArxivPaper[]): Promise<number> {
 
     // A paper's author list is replaced, not added to, when it's saved again (e.g. fetched from the
     // RSS listing and later from the API), so it never ends up with two copies.
-    for (const ids of chunks(list.map((p) => p.id), 500)) {
+    for (const ids of chunks(
+      list.map((p) => p.id),
+      500,
+    )) {
       await tx.delete(schema.paperAuthors).where(inArray(schema.paperAuthors.paperId, ids));
     }
     const links = list.flatMap((p) =>
@@ -145,6 +152,7 @@ export async function savePapers(fetched: ArxivPaper[]): Promise<number> {
  * Returns how many were repaired. Cheap when there's nothing to do (one query).
  */
 export async function repairAuthorships(): Promise<number> {
+  await repairAuthorNames();
   const rows = await db.all<{ paper_id: string }>(sql`
     select distinct paper_id from (
       select paper_id from paper_authors group by paper_id, position having count(*) > 1
@@ -163,6 +171,20 @@ export async function repairAuthorships(): Promise<number> {
   await db.run(sql`delete from authors where id not in (select author_id from paper_authors)
     and id not in (select author_id from user_authors)`);
   return repaired;
+}
+
+/**
+ * Names saved before TeX accents were decoded ("L\'opez" for "López"). Only the display name changes:
+ * the normalized name, which links papers and followed authors, already ignores the TeX marks.
+ */
+async function repairAuthorNames() {
+  const rows = await db.all<{ id: number; name: string }>(
+    sql`select id, name from authors where instr(name, char(92)) > 0 or instr(name, '{') > 0`,
+  );
+  for (const r of rows) {
+    const name = detexName(r.name);
+    if (name !== r.name) await db.update(schema.authors).set({ name }).where(eq(schema.authors.id, r.id));
+  }
 }
 
 function chunks<T>(arr: T[], size: number) {

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db, schema } from "@/db";
 import { isRange } from "@/lib/ranges";
-import { syncFromArxiv } from "@/lib/sync";
+import { repairAuthorships, syncFromArxiv } from "@/lib/sync";
 
 export const maxDuration = 300;
 
@@ -33,7 +33,8 @@ export async function POST(request: Request) {
   const subfields = everyoneNarrowed ? [...new Set(picks.map((p) => p.value))] : [];
 
   const result = await syncFromArxiv({ range: isRange(range) ? range : "today", subfields });
-  revalidatePath("/");
+  await repairAuthorships().catch((e) => console.warn("Author repair skipped:", e instanceof Error ? e.message : e));
+  revalidatePath("/", "layout");
   return Response.json(result);
 }
 

@@ -11,8 +11,8 @@ import { LoadingText } from "./dots";
 const OPTIONS = (Object.keys(RANGES) as Range[]).map((value) => ({ value, label: RANGES[value].label }));
 
 /**
- * Pick a day range, then "Fetch papers" pulls it from arXiv and switches the Inbox to it (?range= in the URL).
- * Changing the dropdown alone does nothing until you click Fetch.
+ * Picking a day range switches the Inbox to it right away (?range= in the URL), showing papers already saved;
+ * "Fetch papers" pulls that range from arXiv.
  */
 export function FetchButton() {
   const router = useRouter();
@@ -21,6 +21,12 @@ export function FetchButton() {
   const urlRange = params.get("range");
   const applied: Range = isRange(urlRange) ? urlRange : "today";
   const [range, setRange] = useState<Range>(applied);
+  // Follow the URL when it changes some other way (back button, a link).
+  const [seen, setSeen] = useState<Range>(applied);
+  if (seen !== applied) {
+    setSeen(applied);
+    setRange(applied);
+  }
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   // The result shows as a small pop-up in the corner and fades after a few seconds.
@@ -44,6 +50,7 @@ export function FetchButton() {
           onChange={(r) => {
             setRange(r);
             setMessage(null);
+            if (r !== applied) startTransition(() => showInInbox(r));
           }}
           disabled={pending}
           className="w-36"

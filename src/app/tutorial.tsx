@@ -72,7 +72,8 @@ const STEPS: Step[] = [
     intro: <>Pull in the latest listings.</>,
     points: [
       <>
-        Choose <b>Today</b>, <b>Last 3 days</b>, or <b>Last week</b>, then click <b>Fetch papers</b>.
+        Choose <b>Today</b>, <b>Last 3 days</b>, or <b>Last week</b> to switch your Inbox, and click <b>Fetch papers</b>
+        to get the newest from arXiv.
       </>,
       <>
         Your <b>Inbox</b> fills with that range, most relevant first, with a Top 5 at the top. Lists show 5 papers at a

@@ -1,5 +1,6 @@
 import "server-only";
 import { XMLParser } from "fast-xml-parser";
+import { detexName } from "./tex-names";
 
 const ARXIV_API = "https://export.arxiv.org/api/query";
 
@@ -51,11 +52,7 @@ function arxivDate(d: Date) {
   return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}${p(d.getUTCHours())}${p(d.getUTCMinutes())}`;
 }
 
-export async function fetchArxivPapers({
-  categories,
-  days,
-  maxResults = 2000,
-}: FetchOptions): Promise<ArxivPaper[]> {
+export async function fetchArxivPapers({ categories, days, maxResults = 2000 }: FetchOptions): Promise<ArxivPaper[]> {
   if (categories.length === 0) return [];
 
   let query = categories.map((c) => `cat:${c}`).join(" OR ");
@@ -138,14 +135,14 @@ type RssItem = {
  */
 export function splitAuthors(s: string) {
   let names = s;
-  for (let prev = ""; prev !== names; ) {
+  for (let prev = ""; prev !== names;) {
     prev = names;
     names = names.replace(/\s*\([^()]*\)/g, "");
   }
   return names
     .replace(/[()]/g, "")
     .split(/,\s*(?:and\s+)?|\s+and\s+/)
-    .map((a) => clean(a))
+    .map((a) => detexName(clean(a)))
     .filter(Boolean);
 }
 
@@ -161,7 +158,7 @@ async function politeFetch(url: string): Promise<Response> {
     if (!busy || attempt >= 2) {
       throw new Error(
         busy
-          ? "arXiv is rate-limiting requests from this computer right now. Wait a few minutes and try again (\"Today\" uses a different feed and usually still works)."
+          ? 'arXiv is rate-limiting requests from this computer right now. Wait a few minutes and try again ("Today" uses a different feed and usually still works).'
           : `arXiv returned ${res.status}`,
       );
     }
@@ -187,7 +184,7 @@ async function queryApi(params: Record<string, string>): Promise<ArxivPaper[]> {
       version: match?.[2] ?? null,
       title: clean(String(e.title)),
       abstract: clean(String(e.summary)),
-      authors: (e.author ?? []).map((a) => clean(String(a.name))),
+      authors: (e.author ?? []).map((a) => detexName(clean(String(a.name)))),
       primaryCategory: e["arxiv:primary_category"]?.["@_term"] ?? null,
       categories: (e.category ?? []).map((c) => c["@_term"]),
       absUrl: links.find((l) => l["@_rel"] === "alternate")?.["@_href"] ?? `https://arxiv.org/abs/${rawId}`,
@@ -228,11 +225,18 @@ export async function fetchAuthorRecent(name: string, max = 12): Promise<ArxivPa
     if (initialsOnly) return ap[0].length === 1;
     return ap[0].length === 1 || ap[0].toLowerCase() === first.toLowerCase();
   };
-  const params = (q: string, n: number) => ({ search_query: q, sortBy: "submittedDate", sortOrder: "descending", max_results: String(n) });
+  const params = (q: string, n: number) => ({
+    search_query: q,
+    sortBy: "submittedDate",
+    sortOrder: "descending",
+    max_results: String(n),
+  });
 
   const byId = new Map<string, ArxivPaper>();
   const fullFirst = first.length > 1;
-  const primary = await queryApi(params(fullFirst ? `au:${surname} AND au:${first}` : `au:${surname}`, fullFirst ? max * 2 : 100));
+  const primary = await queryApi(
+    params(fullFirst ? `au:${surname} AND au:${first}` : `au:${surname}`, fullFirst ? max * 2 : 100),
+  );
   for (const p of primary) if (p.authors.some((a) => sameAuthor(a))) byId.set(p.id, p);
 
   // Papers that only give their initial ("J. Surname") don't match the first-name search.

@@ -797,3 +797,31 @@ body {
     opacity: 1;
   }
 }
+
+/* The themed "please fill this in" note (src/app/field-hint.tsx), with a small pointer up to the field. */
+.field-hint {
+  animation: field-hint-in 0.15s ease-out;
+}
+.field-hint::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 14px;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+}
+@keyframes field-hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field-hint {
+    animation: none;
+  }
+}

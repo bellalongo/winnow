@@ -9,6 +9,7 @@ import { Starfield } from "./starfield";
 import { NavTracker } from "./back-link";
 import { ThemeFavicon } from "./theme-favicon";
 import { BusyCursor } from "./busy-cursor";
+import { FieldHint } from "./field-hint";
 
 // Retro terminal type: Space Mono for all text, VT323 (pixel) for headings.
 const spaceMono = Space_Mono({
@@ -33,7 +34,9 @@ export const maxDuration = 300;
 // The site's public address, for link previews (absolute image URLs). Set on Vercel as BETTER_AUTH_URL.
 const siteUrl =
   process.env.BETTER_AUTH_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
 
 const description = "Your daily astro-ph, notes, and annotations.";
 
@@ -70,6 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         <ThemeFavicon />
         <BusyCursor />
+        <FieldHint />
         {children}
       </body>
     </html>
